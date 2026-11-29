@@ -10,21 +10,9 @@
   <link rel="icon" href="assets/img/mark.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="preconnect" href="https://unpkg.com" crossorigin>
-  <script type="importmap">
-  {
-    "imports": {
-      "three": "https://unpkg.com/three@0.184.0/build/three.module.js"
-    },
-    "integrity": {
-      "https://unpkg.com/three@0.184.0/build/three.module.js": "sha384-8FCZ1eVO6it4+pbec2aDtnTrwjWXZLJRC+MAGCIPDgsYnUrl/E0A2YlF8ioMKI/J",
-      "https://unpkg.com/three@0.184.0/build/three.core.js": "sha384-dw2ooPewaEIrAgl6oFDBmmBWCE9oW9LxRGcfwZ0hLvEprzo202wXl7vCYHRlSnOT"
-    }
-  }
-  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Outfit:wght@300..800&display=swap" rel="stylesheet">
   <script>if (matchMedia("(min-width: 1024px) and (min-height: 620px) and (hover: hover) and (pointer: fine)").matches) document.documentElement.classList.add("hmode");</script>
-  <link rel="stylesheet" href="assets/css/styles.css?v=25">
+  <link rel="stylesheet" href="assets/css/styles.css?v=27">
 </head>
 <body class="is-intro">
 
@@ -68,63 +56,54 @@
     <!-- ===== Hero ===== -->
     <section class="hero" id="inicio" data-tone="light">
       <div class="hero__copy reveal">
-        <h1>Entrena con la <em>elegancia</em> del ballet.</h1>
+        <h1>Entrena con la <em>elegancia</em> <span class="pill" aria-hidden="true"><video class="clip" src="assets/video/piso.mp4" poster="assets/video/piso.jpg" muted loop playsinline preload="none"></video></span> del ballet.</h1>
         <p class="lead">Entrenamiento para todos, inspirado en el ballet clásico y el fitness. Te mueves con gracia, tonificas el cuerpo y alivias el dolor, sin necesidad de experiencia previa.</p>
         <div class="hero__cta">
           <a class="btn btn--lg" href="#agendar">Agenda tu clase de prueba</a>
           <a class="btn btn--ghost btn--lg" href="#planes">Ver planes</a>
         </div>
         <p class="hero__hint" aria-hidden="true">Desliza para descubrir <span></span></p>
-        <ul class="hero__facts">
-          <li><strong>Zona 15</strong><span>Quince Esquina</span></li>
-          <li><strong>Grupos</strong><span>reducidos</span></li>
-          <li><strong>Todos</strong><span>los niveles</span></li>
-        </ul>
       </div>
-      <div class="hero__art reveal" aria-hidden="true">
-        <div class="hero__orb"></div>
-        <div class="hero__ring"></div>
-        <img class="hero__mark" src="assets/img/mark.svg" alt="">
-        <div class="hero__3d logo3d" data-logo3d="hero" data-fill="0.52"></div>
-        <div class="hero__card hero__card--a"><span class="dot"></span>Postura</div>
-        <div class="hero__card hero__card--b"><span class="dot"></span>Fuerza</div>
-        <div class="hero__card hero__card--c"><span class="dot"></span>Flexibilidad</div>
+      <div class="hero__art reveal" data-grow>
+        <video class="clip" src="assets/video/estiramiento.mp4" poster="assets/video/estiramiento.jpg" muted loop playsinline preload="none" aria-label="Andy Cáceres estirando en el estudio"></video>
       </div>
     </section>
 
     <!-- ===== El método ===== -->
     <section class="section method" id="metodo" data-tone="light">
       <div class="section__head reveal">
-        <p class="chap"><b>001</b><span>El método</span></p>
         <h2>¿Qué es <em>balletfit</em>?</h2>
-        <p>Un entrenamiento de bajo impacto inspirado en la barra de ballet. Trabajas con tu propio peso, música y movimientos controlados que fortalecen el cuerpo de forma completa.</p>
+        <p class="scrub">Un entrenamiento de bajo impacto inspirado en la barra de ballet. Trabajas con tu propio peso, música y movimientos controlados que fortalecen el cuerpo de forma completa.</p>
       </div>
-      <div class="benefits">
-        <article class="benefit reveal">
-          <span class="benefit__icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/></svg>
-          </span>
-          <h3>Mejor postura</h3>
-          <p>Alineas espalda, hombros y cadera. Te notas más erguida desde las primeras semanas.</p>
+      <div class="acc reveal">
+        <article class="acc__item is-open" tabindex="0">
+          <span class="acc__label" aria-hidden="true">Mejor postura</span>
+          <div class="acc__body">
+            <span class="acc__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/></svg></span>
+            <h3>Mejor postura</h3>
+            <p>Alineas espalda, hombros y cadera. Te notas más erguida desde las primeras semanas.</p>
+          </div>
         </article>
-        <article class="benefit reveal">
-          <span class="benefit__icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M4 14c3-6 13-6 16 0M7 18h10"/><circle cx="12" cy="8" r="2.5"/></svg>
-          </span>
-          <h3>Fuerza y tono</h3>
-          <p>Piernas, glúteos, abdomen y brazos trabajan con repeticiones cortas y precisas.</p>
+        <article class="acc__item" tabindex="0">
+          <span class="acc__label" aria-hidden="true">Fuerza y tono</span>
+          <div class="acc__body">
+            <span class="acc__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 14c3-6 13-6 16 0M7 18h10"/><circle cx="12" cy="8" r="2.5"/></svg></span>
+            <h3>Fuerza y tono</h3>
+            <p>Piernas, glúteos, abdomen y brazos trabajan con repeticiones cortas y precisas.</p>
+          </div>
         </article>
-        <article class="benefit reveal">
-          <span class="benefit__icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M4 18c4-1 6-5 8-12 2 7 4 11 8 12"/></svg>
-          </span>
-          <h3>Flexibilidad</h3>
-          <p>Cada clase cierra con estiramiento guiado para ganar amplitud sin lesionarte.</p>
+        <article class="acc__item" tabindex="0">
+          <span class="acc__label" aria-hidden="true">Flexibilidad</span>
+          <div class="acc__body">
+            <span class="acc__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 18c4-1 6-5 8-12 2 7 4 11 8 12"/></svg></span>
+            <h3>Flexibilidad</h3>
+            <p>Cada clase cierra con estiramiento guiado para ganar amplitud sin lesionarte.</p>
+          </div>
         </article>
       </div>
 
       <div class="coach reveal">
-        <div class="coach__photo">
+        <div class="coach__photo" data-grow>
           <video class="clip" src="assets/video/barra.mp4" poster="assets/video/barra.jpg" muted loop playsinline preload="none" aria-label="Andy Cáceres en la barra del estudio"></video>
         </div>
         <div class="coach__copy">
@@ -138,16 +117,14 @@
     <!-- ===== Clases ===== -->
     <section class="section classes" id="clases" data-tone="light">
       <div class="section__head reveal">
-        <p class="chap"><b>002</b><span>Clases</span></p>
         <h2>Elige cómo quieres <em>moverte</em></h2>
       </div>
       <div class="class-grid" id="classGrid"></div>
     </section>
 
     <!-- ===== Horario ===== -->
-    <section class="section schedule" id="horario" data-tone="mauve">
+    <section class="section schedule" id="horario" data-tone="light">
       <div class="section__head reveal">
-        <p class="chap"><b>003</b><span>Horario</span></p>
         <h2>Clases de la <em>semana</em></h2>
         <p>Las clases grupales son los martes y jueves a las 10:00. Las clases privadas se coordinan con Andy por WhatsApp. Los cupos son limitados para darte atención personal.</p>
       </div>
@@ -155,9 +132,8 @@
     </section>
 
     <!-- ===== Planes ===== -->
-    <section class="section plans" id="planes" data-tone="mauve">
+    <section class="section plans" id="planes" data-tone="light">
       <div class="section__head reveal">
-        <p class="chap"><b>004</b><span>Planes</span></p>
         <h2>Un plan para cada <em>ritmo</em></h2>
         <p>Compras tu plan, tomas tus clases y en tu panel ves cuántas sesiones te quedan y cuándo vence.</p>
       </div>
@@ -166,9 +142,8 @@
     </section>
 
     <!-- ===== Cómo funciona ===== -->
-    <section class="section how" id="como-funciona" data-tone="mauve">
+    <section class="section how" id="como-funciona" data-tone="light">
       <div class="section__head reveal">
-        <p class="chap"><b>005</b><span>Cómo funciona</span></p>
         <h2>Todo desde un <em>solo lugar</em></h2>
       </div>
       <ol class="steps">
@@ -226,9 +201,8 @@
     </section>
 
     <!-- ===== Clase de prueba (base del proyecto) ===== -->
-    <section class="section book-wrap" id="agendar" data-tone="ink">
+    <section class="section book-wrap" id="agendar" data-tone="light">
       <div class="book-intro reveal">
-        <p class="chap"><b>006</b><span>Clase de prueba</span></p>
         <h2>Tu clase de prueba, <em>sin compromiso</em></h2>
         <p>Elige un día y una hora. Te confirmamos por WhatsApp y solo tienes que llegar con ropa cómoda y calcetas antideslizantes.</p>
         <ul class="checks">
@@ -274,9 +248,8 @@
     </section>
 
     <!-- ===== Preguntas ===== -->
-    <section class="section faq" id="preguntas" data-tone="ink">
+    <section class="section faq" id="preguntas" data-tone="light">
       <div class="section__head reveal">
-        <p class="chap"><b>007</b><span>Preguntas</span></p>
         <h2>Antes de tu <em>primera clase</em></h2>
       </div>
       <div class="faq__list reveal">
@@ -290,6 +263,14 @@
 
   <!-- ===== Contacto / pie ===== -->
   <footer class="foot" id="contacto" data-tone="ink">
+    <div class="foot__cta">
+      <h2>Tu primera clase te está <em>esperando</em>.</h2>
+      <div class="foot__btns">
+        <a class="btn btn--light btn--lg" href="#agendar">Agenda tu clase de prueba</a>
+        <a class="btn btn--line btn--lg" href="#" data-wa>Escríbenos por WhatsApp</a>
+      </div>
+    </div>
+    <div class="marquee" aria-hidden="true"><div class="marquee__track"><span>Postura</span><span>Fuerza</span><span>Flexibilidad</span><span>Elegancia</span><span>Postura</span><span>Fuerza</span><span>Flexibilidad</span><span>Elegancia</span><span>Postura</span><span>Fuerza</span><span>Flexibilidad</span><span>Elegancia</span><span>Postura</span><span>Fuerza</span><span>Flexibilidad</span><span>Elegancia</span></div></div>
     <div class="foot__grid">
       <div class="foot__brand">
         <img src="assets/img/logo_light.svg?v=2" alt="balletfit" width="190" height="56">
@@ -309,7 +290,6 @@
       </div>
     </div>
     <p class="foot__legal">© <span id="year"></span> balletfit<sup>®</sup> · Guatemala</p>
-    <img class="foot__big" src="assets/img/logo_light.svg?v=2" alt="" aria-hidden="true">
   </footer>
   </div>
   </div>
@@ -350,7 +330,6 @@
     </form>
   </dialog>
 
-  <script src="assets/js/main.js?v=17" defer></script>
-  <script type="module" src="assets/js/logo3d.js?v=6"></script>
+  <script src="assets/js/main.js?v=19" defer></script>
 </body>
 </html>

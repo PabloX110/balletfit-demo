@@ -181,7 +181,40 @@
     }
     chapFill.style.setProperty("--prog", H.max ? (H.cur / H.max).toFixed(4) : 0);
   }
+  // Movimiento al deslizar: imágenes que crecen al llegar al centro y texto que se enciende
+  var growEls = $$("[data-grow]"), scrubWords = [];
+  $$(".scrub").forEach(function (el) {
+    el.innerHTML = el.textContent.trim().split(/\s+/).map(function (w) { return '<span class="w">' + w + "</span>"; }).join(" ");
+    scrubWords.push({ el: el, words: $$(".w", el) });
+  });
+  var lastKey = "";
+  function motion() {
+    var key = H.on ? Math.round(H.cur) : Math.round(window.scrollY);
+    if (key === lastKey || reduce) return;
+    lastKey = key;
+    var vw = window.innerWidth, vh = window.innerHeight;
+    growEls.forEach(function (el) {
+      var r = el.getBoundingClientRect();
+      var d = H.on ? Math.abs(r.left + r.width / 2 - vw / 2) / (vw * 0.8) : Math.abs(r.top + r.height / 2 - vh / 2) / (vh * 0.9);
+      var t = 1 - Math.min(1, d), e = 1 - Math.pow(1 - t, 3);
+      el.style.scale = (0.88 + 0.12 * e).toFixed(4);
+      el.style.opacity = (0.5 + 0.5 * e).toFixed(3);
+    });
+    scrubWords.forEach(function (sw) {
+      var r = sw.el.getBoundingClientRect();
+      // 0 cuando el párrafo entra por la orilla, 1 cuando llega al 40 % de la pantalla
+      var prog = H.on ? (vw - r.left) / (vw * 0.6) : (vh - r.top) / (vh * 0.55);
+      prog = Math.max(0, Math.min(1, prog));
+      var n = sw.words.length;
+      sw.words.forEach(function (w, i) {
+        var o = Math.max(0, Math.min(1, prog * n * 1.15 - i));
+        w.style.opacity = (0.18 + 0.82 * o).toFixed(3);
+      });
+    });
+  }
+
   function hTick() {
+    motion();
     if (H.on) {
       H.tgt = Math.min(H.max, Math.max(0, window.scrollY));
       var d = H.tgt - H.cur;
@@ -285,6 +318,15 @@
     }, { rootMargin: "-45% 0px -50% 0px" });
     $$("main section[id]").forEach(function (s) { spy.observe(s); });
   }
+
+  /* ---------- Acordeón del método ---------- */
+  $$(".acc__item").forEach(function (it) {
+    function open() { $$(".acc__item").forEach(function (o) { o.classList.toggle("is-open", o === it); }); }
+    it.addEventListener("click", open);
+    it.addEventListener("mouseenter", open);
+    it.addEventListener("focus", open);
+    it.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
+  });
 
   /* ---------- Clases ---------- */
   $("#classGrid").innerHTML = CONFIG.classes.map(function (c) {
