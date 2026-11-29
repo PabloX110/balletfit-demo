@@ -12,10 +12,10 @@
     classes: [
       { id: "grupal", name: "Clase grupal", level: "Todos los niveles", when: "Martes y jueves a las 10:00",
         video: "assets/video/estiramiento", alt: "Andy estirando en el estudio",
-        text: "Barra, centro y tonificación con música, inspiradas en el ballet clásico. Te mueves, tonificas y alivias el dolor." },
+        text: "Barra, centro y tonificación con música." },
       { id: "privada", name: "Clase privada", level: "Uno a uno", when: "Con cita, Q450",
         video: "assets/video/piso", alt: "Andy haciendo ejercicios de piso",
-        text: "Una sesión solo para ti, a tu ritmo y con las correcciones personales de Andy. Se agenda por WhatsApp." }
+        text: "Solo para ti, a tu ritmo." }
     ],
 
     // Horario semanal (2 = martes, 4 = jueves). Cada clase: [hora, id de clase]
@@ -25,11 +25,11 @@
     },
 
     plans: [
-      { name: "1 vez por semana", desc: "4 sesiones al mes", price: 700, sessions: 4,
+      { name: "1 vez por semana", desc: "4 clases al mes, martes o jueves", price: 700, sessions: 4,
         perks: ["4 clases al mes", "Martes o jueves a las 10:00", "Panel con tus sesiones"] },
-      { name: "2 veces por semana", desc: "8 sesiones al mes", price: 1000, sessions: 8, featured: true,
+      { name: "2 veces por semana", desc: "8 clases al mes, martes y jueves", price: 1000, sessions: 8, featured: true,
         perks: ["8 clases al mes", "Martes y jueves a las 10:00", "Panel con tus sesiones"] },
-      { name: "Clase privada", desc: "Sesión uno a uno con Andy", price: 450, unit: "sesión",
+      { name: "Clase privada", desc: "Uno a uno, horario a convenir", price: 450, unit: "sesión",
         perks: ["Horario a convenir", "Rutina a tu medida", "Correcciones personales"] }
     ]
   };
@@ -347,16 +347,15 @@
         return '<div class="slot" role="cell"><strong>' + s[0] + '</strong><span>' + c.name + '</span></div>';
       }).join("") + '</div>';
   }
-  $("#week").innerHTML = weekHtml;
+  if ($("#week")) $("#week").innerHTML = weekHtml;
 
   /* ---------- Planes ---------- */
   $("#planGrid").innerHTML = CONFIG.plans.map(function (p, i) {
     var per = p.sessions ? "Q" + money(Math.round(p.price / p.sessions)) + " por clase" : "Pago por sesión";
     return '<article class="plan reveal' + (p.featured ? " plan--featured" : "") + '">' +
-      '<h3>' + p.name + '</h3><p class="plan__desc">' + p.desc + '</p>' +
+      '<h3>' + p.name + '</h3>' +
       '<p class="plan__price">Q' + money(p.price) + ' <small>/ ' + (p.unit || "mes") + '</small></p>' +
-      '<p class="plan__per">' + per + '</p>' +
-      '<ul class="plan__list">' + p.perks.map(function (k) { return "<li>" + k + "</li>"; }).join("") + '</ul>' +
+      '<p class="plan__per">' + per + '</p><p class="plan__desc">' + p.desc + '</p>' +
       '<a class="btn btn--block" href="' +
       wa("Hola, me interesa el plan " + p.name + " (Q" + money(p.price) + ") de balletfit.") +
       '" target="_blank" rel="noopener" data-plan="' + i + '">Quiero este plan</a>' +
@@ -365,7 +364,7 @@
 
   /* ---------- Panel de ejemplo ---------- */
   var due = new Date(); due.setDate(due.getDate() + 12);
-  $("#demoDue").textContent = due.getDate() + " " + MONTH[due.getMonth()] + " (en 12 días)";
+  if ($("#demoDue")) $("#demoDue").textContent = due.getDate() + " " + MONTH[due.getMonth()] + " (en 12 días)";
   $$(".chk").forEach(function (b) {
     b.addEventListener("click", function () {
       var on = b.getAttribute("aria-pressed") !== "true";
