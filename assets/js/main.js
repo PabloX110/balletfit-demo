@@ -10,30 +10,27 @@
     daysAhead: 14,
 
     classes: [
-      { id: "esencial", name: "Balletfit esencial", level: "Todos los niveles", mins: 55, intensity: 2,
-        text: "La clase base: barra, centro y tonificación con música. Ideal para empezar." },
-      { id: "sculpt", name: "Barre sculpt", level: "Intermedio", mins: 55, intensity: 3,
-        text: "Más repeticiones y pulsos para esculpir piernas, glúteos y abdomen." },
-      { id: "stretch", name: "Stretch & flow", level: "Todos los niveles", mins: 45, intensity: 1,
-        text: "Estiramiento profundo y movilidad para soltar tensión y ganar amplitud." }
+      { id: "grupal", name: "Clase grupal", level: "Todos los niveles", when: "Martes y jueves · 10:00",
+        video: "assets/video/estiramiento", alt: "Andy estirando en el estudio",
+        text: "Barra, centro y tonificación con música, inspiradas en el ballet clásico. Te mueves, tonificas y alivias el dolor." },
+      { id: "privada", name: "Clase privada", level: "Uno a uno", when: "Con cita · Q450",
+        video: "assets/video/piso", alt: "Andy haciendo ejercicios de piso",
+        text: "Una sesión solo para ti, a tu ritmo y con las correcciones personales de Andy. Se agenda por WhatsApp." }
     ],
 
-    // Horario semanal (1 = lunes ... 4 = jueves). El estudio abre lunes a jueves de 8:00 a 12:00.
-    // Cada clase: [hora, id de clase]. Las horas de cada clase son de EJEMPLO.
+    // Horario semanal (2 = martes, 4 = jueves). Cada clase: [hora, id de clase]
     week: {
-      1: [["08:00", "esencial"], ["09:15", "sculpt"], ["10:30", "stretch"]],
-      2: [["08:00", "esencial"], ["09:15", "stretch"], ["10:30", "esencial"]],
-      3: [["08:00", "sculpt"], ["09:15", "esencial"], ["10:30", "stretch"]],
-      4: [["08:00", "esencial"], ["09:15", "sculpt"], ["10:30", "esencial"]]
+      2: [["10:00", "grupal"]],
+      4: [["10:00", "grupal"]]
     },
 
     plans: [
-      { name: "Inicio", desc: "Para conocer el método", price: 280, sessions: 4, days: 30,
-        perks: ["4 clases al mes", "Vigencia de 30 días", "Panel con tus sesiones"] },
-      { name: "Constancia", desc: "El favorito del estudio", price: 480, sessions: 8, days: 30, featured: true,
-        perks: ["8 clases al mes", "Vigencia de 30 días", "Reserva prioritaria", "Panel con tus sesiones"] },
-      { name: "Ilimitado", desc: "Para entrenar sin límites", price: 650, sessions: 0, days: 30,
-        perks: ["Clases ilimitadas", "Vigencia de 30 días", "Reserva prioritaria", "1 clase para una amiga"] }
+      { name: "1 vez por semana", desc: "4 sesiones al mes", price: 700, sessions: 4,
+        perks: ["4 clases al mes", "Martes o jueves a las 10:00", "Panel con tus sesiones"] },
+      { name: "2 veces por semana", desc: "8 sesiones al mes", price: 1000, sessions: 8, featured: true,
+        perks: ["8 clases al mes", "Martes y jueves a las 10:00", "Panel con tus sesiones"] },
+      { name: "Clase privada", desc: "Sesión uno a uno con Andy", price: 450, unit: "sesión",
+        perks: ["Horario a convenir", "Rutina a tu medida", "Correcciones personales"] }
     ]
   };
 
@@ -44,6 +41,7 @@
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var classById = {};
   CONFIG.classes.forEach(function (c) { classById[c.id] = c; });
+  function money(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
   function wa(msg) { return "https://wa.me/" + CONFIG.whatsapp + (msg ? "?text=" + encodeURIComponent(msg) : ""); }
 
   /* ---------- Intro del logo ---------- */
@@ -117,12 +115,10 @@
 
   /* ---------- Clases ---------- */
   $("#classGrid").innerHTML = CONFIG.classes.map(function (c) {
-    var bars = "";
-    for (var i = 1; i <= 3; i++) bars += '<i class="' + (i <= c.intensity ? "on" : "") + '"></i>';
     return '<article class="class-card reveal">' +
-      '<div class="class-card__top"><span class="class-card__lvl">' + c.level + '</span><span class="class-card__time">' + c.mins + ' min</span></div>' +
+      (c.video ? '<video class="clip class-card__clip" src="' + c.video + '.mp4" poster="' + c.video + '.jpg" muted loop playsinline preload="none" aria-label="' + c.alt + '"></video>' : "") +
+      '<div class="class-card__top"><span class="class-card__lvl">' + c.level + '</span><span class="class-card__time">' + c.when + '</span></div>' +
       '<h3>' + c.name + '</h3><p>' + c.text + '</p>' +
-      '<div class="meter" aria-label="Intensidad ' + c.intensity + ' de 3">' + bars + '<span>Intensidad</span></div>' +
       '</article>';
   }).join("");
 
@@ -141,15 +137,15 @@
 
   /* ---------- Planes ---------- */
   $("#planGrid").innerHTML = CONFIG.plans.map(function (p, i) {
-    var per = p.sessions ? "Q" + Math.round(p.price / p.sessions) + " por clase" : "Entrena todos los días";
+    var per = p.sessions ? "Q" + money(Math.round(p.price / p.sessions)) + " por clase" : "Pago por sesión";
     return '<article class="plan reveal' + (p.featured ? " plan--featured" : "") + '">' +
-      (p.featured ? '<span class="plan__badge">Más elegido</span>' : "") +
+      (p.featured ? '<span class="plan__badge">Mejor precio por clase</span>' : "") +
       '<h3>' + p.name + '</h3><p class="plan__desc">' + p.desc + '</p>' +
-      '<p class="plan__price">Q' + p.price + ' <small>/ mes</small></p>' +
+      '<p class="plan__price">Q' + money(p.price) + ' <small>/ ' + (p.unit || "mes") + '</small></p>' +
       '<p class="plan__per">' + per + '</p>' +
       '<ul class="plan__list">' + p.perks.map(function (k) { return "<li>" + k + "</li>"; }).join("") + '</ul>' +
       '<a class="btn btn--block ' + (p.featured ? "btn--light" : "") + '" href="' +
-      wa("Hola, me interesa el plan " + p.name + " (Q" + p.price + ") de balletfit.") +
+      wa("Hola, me interesa el plan " + p.name + " (Q" + money(p.price) + ") de balletfit.") +
       '" target="_blank" rel="noopener" data-plan="' + i + '">Quiero este plan</a>' +
       '</article>';
   }).join("");
@@ -171,6 +167,19 @@
     a.target = "_blank"; a.rel = "noopener";
   });
   $("#year").textContent = new Date().getFullYear();
+
+  /* ---------- Videos del estudio ---------- */
+  var clips = $$("video.clip");
+  if (!reduce && "IntersectionObserver" in window) {
+    var vio = new IntersectionObserver(function (es) {
+      es.forEach(function (en) {
+        var v = en.target;
+        if (en.isIntersecting) { v.preload = "auto"; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); }
+        else v.pause();
+      });
+    }, { threshold: 0.25 });
+    clips.forEach(function (v) { vio.observe(v); });
+  }
 
   /* ---------- Clase de prueba (lógica de la base) ---------- */
   var daysEl = $("#days"), timesEl = $("#times"), form = $("#form"), statusEl = $("#status");

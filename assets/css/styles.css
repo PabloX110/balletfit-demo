@@ -137,7 +137,7 @@ p { margin: 0; }
 .coach__note { margin-top: 14px; font-size: .9rem; font-style: italic; }
 
 /* Clases */
-.class-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.class-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; max-width: 980px; }
 .class-card { display: flex; flex-direction: column; padding: 30px; border-radius: var(--radius); background: #fff; box-shadow: var(--shadow); }
 .class-card__top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; }
 .class-card__lvl { font-size: .78rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--mauve-deep); background: var(--blush); padding: 5px 12px; border-radius: 999px; }
@@ -151,7 +151,7 @@ p { margin: 0; }
 
 /* Horario */
 .schedule { background: var(--white); }
-.week { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.week { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 640px; }
 .day { background: var(--blush); border-radius: 18px; padding: 16px 12px; min-width: 0; }
 .day h3 { font-size: .82rem; letter-spacing: .12em; text-transform: uppercase; color: var(--mauve-deep); text-align: center; margin-bottom: 12px; }
 .slot { background: #fff; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; border: 1px solid transparent; transition: border-color .2s; }
@@ -393,4 +393,19 @@ html, body { overflow-x: clip; }
 }
 @media (max-width: 400px) {
   .top__actions .btn--sm { padding-inline: 12px; }
+}
+
+/* ---------- Videos del estudio ---------- */
+.clip { display: block; width: 100%; height: 100%; object-fit: cover; background: var(--rose); }
+.coach__photo .clip { position: absolute; inset: 0; }
+.class-card__clip { height: auto; aspect-ratio: 3 / 4; border-radius: 18px; }
+.class-card:has(.class-card__clip) { display: grid; grid-template-columns: minmax(0, 42%) minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: 26px; align-items: start; }
+.class-card__clip { grid-row: 1 / span 3; }
+.class-card:has(.class-card__clip) .class-card__top { flex-direction: column; align-items: flex-start; gap: 10px; margin-bottom: 18px; }
+@media (max-width: 860px) {
+  .class-grid { grid-template-columns: 1fr; max-width: 520px; }
+}
+@media (max-width: 480px) {
+  .class-card:has(.class-card__clip) { display: flex; }
+  .class-card__clip { aspect-ratio: 4 / 5; margin-bottom: 20px; }
 }
