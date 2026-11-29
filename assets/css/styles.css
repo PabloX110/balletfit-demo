@@ -667,7 +667,7 @@ html.hmode .steps { grid-template-columns: repeat(4, 190px); column-gap: 36px; }
 .book { border-radius: 12px; box-shadow: none; border: 1px solid var(--mauve); }
 .modal { border-radius: 12px; }
 .acc__item { border-radius: 12px; transition: box-shadow .2s ease; }
-.acc__item:hover { box-shadow: 0 2px 8px rgba(45, 45, 46, .04); }
+@media (hover: hover) and (pointer: fine) { .acc__item:hover { box-shadow: 0 2px 8px rgba(45, 45, 46, .04); } }
 .class-card__clip { border-radius: 12px; }
 /* líneas finas en malva; el plan recomendado lleva la línea en carbón */
 .step, html.hmode .step, .plan { border-top-color: var(--mauve); }
@@ -687,3 +687,64 @@ html.hmode .steps { grid-template-columns: repeat(4, 190px); column-gap: 36px; }
 /* Toques cómodos en celular: logo y enlaces del pie de al menos 44px */
 .top__brand { display: inline-flex; align-items: center; min-height: 44px; }
 .foot p a { display: inline-block; padding: 3px 0; min-height: 44px; line-height: 38px; }
+
+
+/* =====================================================================
+   Celular y tableta: también avanza de lado (html.smode)
+   Cada capítulo ocupa la pantalla; se desliza con el dedo y el imán lo
+   deja centrado. Si un capítulo es más alto, se baja dentro de él.
+   ===================================================================== */
+html.smode { --topH: calc(62px + env(safe-area-inset-top, 0px)); --barH: calc(56px + env(safe-area-inset-bottom, 0px)); --padX: 20px; }
+html.smode, html.smode body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+html.smode .htrack { position: fixed; inset: 0; height: 100dvh; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; z-index: 1; }
+html.smode .htrack::-webkit-scrollbar { display: none; }
+html.smode main { display: flex; flex: none; height: 100%; }
+html.smode main > section, html.smode .foot { flex: none; width: 100vw; height: 100%; display: flex; flex-direction: column; gap: 28px;
+  overflow-x: hidden; overflow-y: auto; overscroll-behavior-y: contain; scroll-snap-align: start; scroll-snap-stop: always;
+  padding: calc(var(--topH) + 18px) var(--padX) calc(var(--barH) + 28px); margin: 0; }
+/* contenido centrado en la pantalla; si no cabe, empieza arriba y se baja */
+html.smode main > section > :first-child, html.smode .foot > :first-child { margin-top: auto; }
+html.smode main > section > :last-child, html.smode .foot > :last-child { margin-bottom: auto; }
+html.smode .section__head, html.smode .book-intro { margin-bottom: 0; }
+
+/* Inicio: foto más baja para que todo quepa en una pantalla */
+html.smode .hero { min-height: 0; gap: 22px; }
+html.smode .hero__art { order: -1; align-self: center; width: auto; height: min(32svh, 290px); max-width: none; aspect-ratio: 3 / 4; }
+html.smode .hero h1 { margin-bottom: 18px; }
+html.smode .hero__hint { display: flex; align-items: center; gap: 12px; margin: 22px 0 0; }
+html.smode .hero__hint span { display: block; width: 64px; height: 1px; background: currentColor; }
+
+/* Encabezado fijo que cambia con el capítulo (blanco o carbón) */
+html.smode .top { position: fixed; left: 0; right: 0; top: 0; height: var(--topH); padding: env(safe-area-inset-top, 0px) var(--padX) 0; background: var(--page); backdrop-filter: none; border: 0; color: var(--fg); transition: background-color .4s ease; }
+html.smode .top .btn { --bg: var(--fg); color: var(--page); }
+html.smode .top__menu span { background: var(--fg); }
+html.smode body[data-tone="ink"] .top__logo--light { opacity: 1; }
+html.smode body[data-tone="ink"] .top__logo:not(.top__logo--light) { opacity: 0; }
+html.smode .top__nav { top: var(--topH); }
+
+/* Barra de capítulos abajo: nombre del actual + marcas que se pueden tocar */
+html.smode .chapters { display: flex; align-items: flex-start; position: fixed; left: 0; right: 0; bottom: 0; height: var(--barH); padding: 0 84px env(safe-area-inset-bottom, 0px) var(--padX); z-index: 45; color: var(--fg); background: var(--page); transition: background-color .4s ease; }
+html.smode .chapters__line { left: var(--padX); right: 84px; top: 14px; }
+html.smode .chapters__now { display: block; flex: none; width: 118px; padding-top: 24px; font-size: .82rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.smode .chapters a { flex: 1 1 0; height: 44px; padding: 0; font-size: 0; }
+html.smode .chapters a::before { top: 8px; }
+html.smode .chapters a::after { top: 12px; width: 100%; max-width: 30px; }
+html.smode .wa-float { right: 16px; bottom: calc(env(safe-area-inset-bottom, 0px) + 6px); width: 48px; height: 48px; z-index: 46; }
+
+/* =====================================================================
+   Toque nativo: sin destello gris, sin espera de 300 ms, sin seleccionar
+   el texto de los botones al dejar el dedo, sin zoom en los campos
+   ===================================================================== */
+html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+a, button, summary, label, .chip, .acc__item { touch-action: manipulation; }
+button, .btn, .chip, .tabs button, .chapters a, summary, .acc__item, .top__menu { -webkit-user-select: none; user-select: none; }
+.btn, .wa-float, .chapters a, .top__brand { -webkit-touch-callout: none; }
+.form input, .form select, .modal input { font-size: max(16px, 1rem); }
+.chip:active, .acc__item:active, .faq summary:active { transform: scale(.98); }
+.chip, .faq summary { transition: transform .12s var(--ease); }
+/* smode: botón «Ingresar» con borde y texto del color del capítulo; inicio centrado con la foto arriba */
+html.smode .top .btn--ghost { background: transparent; color: var(--fg); }
+html.smode .hero > .hero__art { margin: auto 0 0; }
+html.smode .hero > .hero__copy { margin: 0 0 auto; }
+/* smode: nada se aplasta si el capítulo no cabe; se baja dentro de él */
+html.smode main > section > *, html.smode .foot > * { flex-shrink: 0; }
