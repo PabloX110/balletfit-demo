@@ -148,11 +148,95 @@
     $("#introSkip").addEventListener("click", function (e) { e.stopPropagation(); endIntro(false); });
   }
 
+  /* ---------- Scroll horizontal por capítulos (solo computadora) ---------- */
+  // La rueda (o el trackpad, o las flechas) baja la página y la pista avanza de lado.
+  // El alto del documento = ancho de la pista, así el scroll nativo, el teclado y la barra siguen funcionando.
+  var H = { on: false, cur: 0, tgt: 0, max: 0, panels: [], tone: "", chap: -1 };
+  var hwrap = $("#hwrap"), track = $("#htrack"), chapLinks = $$("#chapters a"), chapFill = $("#chapFill"), chapNow = $("#chapNow");
+  var mqH = window.matchMedia("(min-width: 1024px) and (min-height: 620px) and (hover: hover) and (pointer: fine)");
+  function hLayout() {
+    var on = mqH.matches;
+    document.documentElement.classList.toggle("hmode", on);
+    H.on = on;
+    if (!on) { hwrap.style.height = ""; track.style.transform = ""; return; }
+    H.max = Math.max(0, track.scrollWidth - window.innerWidth);
+    hwrap.style.height = (H.max + window.innerHeight) + "px";
+    H.panels = $$("#htrack > main > section, #htrack > footer").map(function (el) {
+      return { el: el, left: el.offsetLeft, w: el.offsetWidth, tone: el.getAttribute("data-tone"), id: el.id };
+    });
+    H.tgt = H.cur = Math.min(H.max, window.scrollY);
+    hPaint(true);
+  }
+  function hPaint(force) {
+    track.style.transform = "translate3d(" + (-H.cur).toFixed(2) + "px,0,0)";
+    var mid = H.cur + window.innerWidth * 0.5, at = H.panels[0];
+    H.panels.forEach(function (pn) { if (pn.left <= mid) at = pn; });
+    if (at && (force || at.tone !== H.tone)) { H.tone = at.tone; document.body.setAttribute("data-tone", at.tone); }
+    var ci = -1;
+    chapLinks.forEach(function (a, i) { if (at && a.getAttribute("href") === "#" + at.id) ci = i; });
+    if (force || ci !== H.chap) {
+      H.chap = ci;
+      chapLinks.forEach(function (a, i) { a.classList.toggle("is-on", i === ci); if (i === ci) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
+      chapNow.textContent = ci >= 0 ? chapLinks[ci].textContent.replace(/^(\d+)/, "$1 · ") : "balletfit · Zona 15";
+    }
+    chapFill.style.setProperty("--prog", H.max ? (H.cur / H.max).toFixed(4) : 0);
+  }
+  function hTick() {
+    if (H.on) {
+      H.tgt = Math.min(H.max, Math.max(0, window.scrollY));
+      var d = H.tgt - H.cur;
+      if (Math.abs(d) > 0.4) { H.cur += reduce ? d : d * 0.11; hPaint(false); }
+      else if (d !== 0) { H.cur = H.tgt; hPaint(false); }
+    }
+    requestAnimationFrame(hTick);
+  }
+  // Ir a una sección (enlaces del menú, capítulos, botones)
+  function goTo(el) {
+    if (!el) return;
+    if (!H.on) { el.scrollIntoView({ behavior: reduce ? "auto" : "smooth" }); return; }
+    var pn = null;
+    H.panels.forEach(function (x) { if (x.el === el || x.el.contains(el)) pn = x; });
+    if (!pn) return;
+    window.scrollTo({ top: Math.min(H.max, pn.left), behavior: reduce ? "auto" : "smooth" });
+  }
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (!a || !H.on) return;
+    var id = a.getAttribute("href").slice(1), el = id && document.getElementById(id);
+    if (!el || !track.contains(el)) return;
+    e.preventDefault();
+    goTo(el);
+  });
+  // Trackpad: deslizar de lado también avanza
+  window.addEventListener("wheel", function (e) {
+    if (H.on && Math.abs(e.deltaX) > Math.abs(e.deltaY)) window.scrollBy(0, e.deltaX);
+  }, { passive: true });
+  // Con Tab: si el foco cae en un capítulo fuera de pantalla, la pista lo trae
+  document.addEventListener("focusin", function (e) {
+    if (!H.on || !track.contains(e.target)) return;
+    var r = e.target.getBoundingClientRect();
+    if (r.left < 0 || r.right > window.innerWidth) window.scrollTo(0, Math.min(H.max, Math.max(0, H.cur + r.left - window.innerWidth * 0.35)));
+  });
+  var hT = 0;
+  function hRelayout() { clearTimeout(hT); hT = setTimeout(hLayout, 80); }
+  window.addEventListener("resize", hRelayout);
+  if (mqH.addEventListener) mqH.addEventListener("change", hLayout);
+  if ("ResizeObserver" in window) new ResizeObserver(hRelayout).observe(track);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(hLayout);
+  window.addEventListener("load", function () {
+    hLayout();
+    var h = location.hash && document.getElementById(location.hash.slice(1));
+    if (H.on && h && track.contains(h)) { var pn = null; H.panels.forEach(function (x) { if (x.el === h || x.el.contains(h)) pn = x; }); if (pn) window.scrollTo(0, Math.min(H.max, pn.left)); }
+  });
+  hLayout();
+  requestAnimationFrame(hTick);
+
   /* ---------- Color de fondo por sección (blanco, malva o carbón) ---------- */
   // La sección que cruza el centro de la pantalla decide el color de toda la página
   var toned = $$("[data-tone]");
   if ("IntersectionObserver" in window && toned.length) {
     var tio = new IntersectionObserver(function (es) {
+      if (H.on) return;
       es.forEach(function (e) { if (e.isIntersecting) document.body.setAttribute("data-tone", e.target.getAttribute("data-tone")); });
     }, { rootMargin: "-48% 0px -48% 0px" });
     toned.forEach(function (sec) { tio.observe(sec); });
@@ -195,6 +279,7 @@
     var spy = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
         if (!en.isIntersecting) return;
+        if (H.on) return;
         $$("#nav a").forEach(function (a) { a.classList.toggle("is-active", a.getAttribute("href") === "#" + en.target.id); });
       });
     }, { rootMargin: "-45% 0px -50% 0px" });
@@ -371,7 +456,7 @@
     say(lStatus, "Versión de demostración: así se verá tu panel.");
     setTimeout(function () {
       dlg.close();
-      document.getElementById("como-funciona").scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
+      goTo(document.getElementById("como-funciona"));
     }, 900);
   });
 })();
