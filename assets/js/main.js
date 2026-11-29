@@ -60,12 +60,29 @@
     // setTimeout 0: espera a que se pinten clases y planes antes de observarlos
     if (fast) { if (intro) intro.classList.add("is-gone"); setTimeout(kickReveal, 0); return; }
     intro.classList.add("is-leaving");
-    setTimeout(function () { intro.classList.add("is-gone"); }, 1000);
+    setTimeout(function () {
+      intro.classList.add("is-gone");
+      var v = $("#introVideo"); if (v) { v.pause(); v.removeAttribute("src"); v.load(); }
+    }, 750);
     setTimeout(kickReveal, 350);
   }
   if (!intro || seen || reduce) { endIntro(true); }
   else {
-    setTimeout(function () { endIntro(false); }, 3600);
+    // Video de la marca: vertical en celular, horizontal en pantallas anchas
+    var iv = $("#introVideo");
+    var base = "assets/video/intro_" + (window.matchMedia("(max-aspect-ratio: 1/1)").matches ? "v" : "h");
+    var started = false;
+    iv.muted = true;
+    iv.poster = base + ".jpg";
+    iv.addEventListener("playing", function () { started = true; });
+    iv.addEventListener("ended", function () { endIntro(false); });
+    iv.addEventListener("error", function () { endIntro(false); });
+    iv.src = base + ".mp4";
+    var pr = iv.play();
+    if (pr && pr.catch) pr.catch(function () { endIntro(false); }); // sin reproducción automática: entra directo
+    // Con conexión lenta no se hace esperar: si no arranca en 3 s, abre la página
+    setTimeout(function () { if (!started) endIntro(false); }, 3000);
+    setTimeout(function () { endIntro(false); }, 9000);
     $("#introSkip").addEventListener("click", function () { endIntro(false); });
     intro.addEventListener("click", function (e) { if (e.target.id !== "introSkip") endIntro(false); });
   }

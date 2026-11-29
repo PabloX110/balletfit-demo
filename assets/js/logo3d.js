@@ -1,7 +1,6 @@
 /* balletfit — logo 3D (three.js)
  * Geometría tomada del diseño "Ese Logo 3D" (Claude Design): cuerpo carbón,
  * brazo y cabeza malva, extruidos con bisel. Se usa en tres lugares:
- *   [data-logo3d="intro"]  gira una vuelta al final de la intro
  *   [data-logo3d="hero"]   pieza central del inicio (se puede arrastrar)
  *   [data-logo3d="coach"]  marcador en "El método" mientras llega la foto
  * Si WebGL o three.js no cargan, se queda el logo SVG de siempre.
@@ -283,25 +282,4 @@ if (webglOK()) {
   document.querySelectorAll('[data-logo3d="hero"], [data-logo3d="coach"]').forEach((host) => {
     try { new Logo3D(host); } catch (e) { console.warn("logo3d:", e); }
   });
-
-  // Intro: el logo dibujado se vuelve 3D y da una vuelta antes de abrir la página
-  const intro = document.getElementById("intro");
-  const host = intro && intro.querySelector('[data-logo3d="intro"]');
-  const elapsed = performance.now();
-  if (host && !reduced && !intro.classList.contains("is-gone") && elapsed < 2500) {
-    try {
-      const l = new Logo3D(host);
-      const go = () => {
-        if (intro.classList.contains("is-leaving") || intro.classList.contains("is-gone")) return;
-        intro.classList.add("is-3d");
-        l.playTurn(1400);
-      };
-      // El trazo 2D del símbolo termina ~1.95 s después de cargar
-      setTimeout(go, Math.max(0, 2000 - elapsed));
-      const done = new MutationObserver(() => {
-        if (intro.classList.contains("is-gone")) { done.disconnect(); l.dispose(); }
-      });
-      done.observe(intro, { attributes: true, attributeFilter: ["class"] });
-    } catch (e) { console.warn("logo3d intro:", e); }
-  }
 }
