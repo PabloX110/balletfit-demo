@@ -588,3 +588,53 @@ html.hmode .foot__cta h2 { margin: 0; font-size: clamp(3.4rem, 5.6vw, 6.4rem); m
 html.hmode .foot__btns { flex-direction: column; align-items: stretch; flex: none; }
 html.hmode .marquee { margin: clamp(28px, 5vh, 56px) calc(-1 * var(--padX)); }
 html.hmode .foot__legal { order: 0; margin-top: 22px; }
+
+
+/* =====================================================================
+   Sin señales de "web hecha con IA": menos tarjetas, sin etiquetas,
+   sin líneas de color al costado y sin fundidos al hacer scroll
+   ===================================================================== */
+/* 19. todo visible desde el inicio */
+.reveal, .reveal.is-in, .hero__copy > *, .hero__copy.is-in > * { opacity: 1; translate: none; }
+.reveal { transition: none; }
+.hero__copy > * { transition: none; }
+
+/* 13. sin líneas de color entre capítulos */
+html.hmode main > section, html.hmode .foot { border-left: 0; }
+
+/* 3 y 15. etiquetas en texto normal, no en píldoras ni en mayúsculas espaciadas */
+.class-card__lvl, .panel__tag, .panel--dark .panel__tag { background: none; padding: 0; border-radius: 0; letter-spacing: 0; text-transform: none; font-size: .95rem; font-weight: 600; color: var(--ink); }
+.panel__tag { font-weight: 400; font-size: .85rem; }
+.hero__hint, html.hmode .hero__hint { letter-spacing: 0; text-transform: none; font-size: .9rem; font-weight: 500; }
+.day h3 { text-transform: none; letter-spacing: 0; text-align: left; font-size: 1rem; font-weight: 600; }
+.foot h4 { text-transform: none; letter-spacing: 0; font-size: 1rem; font-weight: 600; }
+.chapters a { text-transform: none; letter-spacing: 0; font-size: .82rem; }
+html.hmode .chapters__now { text-transform: none; letter-spacing: 0; font-size: .82rem; }
+
+/* 7. menos cajas: pasos, clases, horario y planes como columnas con una línea arriba */
+.step, html.hmode .step { background: none; border: 0; border-top: 1px solid var(--ink); border-radius: 0; padding: 20px 0 0; min-height: 0; color: var(--ink); }
+.step__n { font-size: 1.7rem; margin-bottom: 10px; }
+.steps { column-gap: 32px; row-gap: 30px; }
+.class-card, html.hmode .class-card { background: none; box-shadow: none; border-radius: 0; padding: 0; }
+.class-card:hover { transform: none; box-shadow: none; }
+.day, html.hmode .day { background: none; border: 0; border-top: 1px solid var(--ink); border-radius: 0; padding: 18px 0 0; }
+.slot, html.hmode .slot { background: none; border: 0; padding: 0; border-radius: 0; }
+.week, html.hmode .week { gap: 40px; }
+.plan { background: none; box-shadow: none; border-radius: 0; border-top: 1px solid var(--ink); padding: 26px 0 0; }
+.plan--featured { box-shadow: none; transform: none; border-top: 4px solid var(--ink); padding-top: 23px; }
+.plan-grid, html.hmode .plan-grid { gap: 44px; }
+html.hmode .plan { width: 280px; }
+
+/* 14. acordeón sin iconos: el título manda */
+html.hmode .acc__body { padding: 34px; }
+html.hmode .acc__body h3 { font-size: 2.4rem; }
+
+/* 9. barra de capítulos con nombres (sin números) */
+@media (max-width: 1320px) {
+  .chapters a { font-size: 0; }
+  .chapters a::after { top: 14px; }
+}
+
+/* cierre: título en dos líneas y aire antes de los datos */
+html.hmode .foot__cta { margin-bottom: clamp(36px, 7vh, 72px); }
+html.hmode .foot__cta h2 { max-width: 17ch; }

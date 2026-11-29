@@ -10,10 +10,10 @@
     daysAhead: 14,
 
     classes: [
-      { id: "grupal", name: "Clase grupal", level: "Todos los niveles", when: "Martes y jueves · 10:00",
+      { id: "grupal", name: "Clase grupal", level: "Todos los niveles", when: "Martes y jueves a las 10:00",
         video: "assets/video/estiramiento", alt: "Andy estirando en el estudio",
         text: "Barra, centro y tonificación con música, inspiradas en el ballet clásico. Te mueves, tonificas y alivias el dolor." },
-      { id: "privada", name: "Clase privada", level: "Uno a uno", when: "Con cita · Q450",
+      { id: "privada", name: "Clase privada", level: "Uno a uno", when: "Con cita, Q450",
         video: "assets/video/piso", alt: "Andy haciendo ejercicios de piso",
         text: "Una sesión solo para ti, a tu ritmo y con las correcciones personales de Andy. Se agenda por WhatsApp." }
     ],
@@ -177,7 +177,7 @@
     if (force || ci !== H.chap) {
       H.chap = ci;
       chapLinks.forEach(function (a, i) { a.classList.toggle("is-on", i === ci); if (i === ci) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
-      chapNow.textContent = ci >= 0 ? chapLinks[ci].textContent.replace(/^(\d+)/, "$1 · ") : "balletfit · Zona 15";
+      chapNow.textContent = ci >= 0 ? chapLinks[ci].textContent : "Inicio";
     }
     chapFill.style.setProperty("--prog", H.max ? (H.cur / H.max).toFixed(4) : 0);
   }
@@ -198,7 +198,6 @@
       var d = H.on ? Math.abs(r.left + r.width / 2 - vw / 2) / (vw * 0.8) : Math.abs(r.top + r.height / 2 - vh / 2) / (vh * 0.9);
       var t = 1 - Math.min(1, d), e = 1 - Math.pow(1 - t, 3);
       el.style.scale = (0.88 + 0.12 * e).toFixed(4);
-      el.style.opacity = (0.5 + 0.5 * e).toFixed(3);
     });
     scrubWords.forEach(function (sw) {
       var r = sw.el.getBoundingClientRect();
@@ -354,7 +353,6 @@
   $("#planGrid").innerHTML = CONFIG.plans.map(function (p, i) {
     var per = p.sessions ? "Q" + money(Math.round(p.price / p.sessions)) + " por clase" : "Pago por sesión";
     return '<article class="plan reveal' + (p.featured ? " plan--featured" : "") + '">' +
-      (p.featured ? '<span class="plan__badge">Mejor precio por clase</span>' : "") +
       '<h3>' + p.name + '</h3><p class="plan__desc">' + p.desc + '</p>' +
       '<p class="plan__price">Q' + money(p.price) + ' <small>/ ' + (p.unit || "mes") + '</small></p>' +
       '<p class="plan__per">' + per + '</p>' +
@@ -367,7 +365,7 @@
 
   /* ---------- Panel de ejemplo ---------- */
   var due = new Date(); due.setDate(due.getDate() + 12);
-  $("#demoDue").textContent = due.getDate() + " " + MONTH[due.getMonth()] + " · en 12 días";
+  $("#demoDue").textContent = due.getDate() + " " + MONTH[due.getMonth()] + " (en 12 días)";
   $$(".chk").forEach(function (b) {
     b.addEventListener("click", function () {
       var on = b.getAttribute("aria-pressed") !== "true";
