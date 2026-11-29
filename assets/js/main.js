@@ -317,7 +317,7 @@
       '<p class="plan__price">Q' + money(p.price) + ' <small>/ ' + (p.unit || "mes") + '</small></p>' +
       '<p class="plan__per">' + per + '</p>' +
       '<ul class="plan__list">' + p.perks.map(function (k) { return "<li>" + k + "</li>"; }).join("") + '</ul>' +
-      '<a class="btn btn--block ' + (p.featured ? "btn--light" : "") + '" href="' +
+      '<a class="btn btn--block" href="' +
       wa("Hola, me interesa el plan " + p.name + " (Q" + money(p.price) + ") de balletfit.") +
       '" target="_blank" rel="noopener" data-plan="' + i + '">Quiero este plan</a>' +
       '</article>';
