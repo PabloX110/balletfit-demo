@@ -107,11 +107,11 @@ class Logo3D {
     host.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.add(new THREE.HemisphereLight(0xffffff, 0xead9e1, 1.15));
+    scene.add(new THREE.HemisphereLight(0xffffff, 0xffffff, 1.15));
     const key = new THREE.DirectionalLight(0xffffff, 2.3);
     key.position.set(2.5, 3.5, 4);
     scene.add(key);
-    const rim = new THREE.DirectionalLight(0xffe9f2, 1.4);
+    const rim = new THREE.DirectionalLight(0xffffff, 1.4);
     rim.position.set(-3, 1.5, -2.5);
     scene.add(rim);
     const front = new THREE.DirectionalLight(0xffffff, 0.35);

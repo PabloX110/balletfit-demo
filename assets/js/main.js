@@ -52,39 +52,71 @@
   try { seen = sessionStorage.getItem("bf_intro") === "1"; } catch (e) {}
   if (/[?&]sinintro\b/.test(location.search)) seen = true; // enlace directo sin animación
   var introDone = false;
-  function endIntro(fast) {
+  // keepAudio: la imagen se va pero la música termina su último acorde
+  function endIntro(fast, keepAudio) {
     if (introDone) return;
     introDone = true;
     try { sessionStorage.setItem("bf_intro", "1"); } catch (e) {}
     document.body.classList.remove("is-intro");
-    // setTimeout 0: espera a que se pinten clases y planes antes de observarlos
-    if (fast) { if (intro) intro.classList.add("is-gone"); setTimeout(kickReveal, 0); return; }
-    intro.classList.add("is-leaving");
-    setTimeout(function () {
+    var v = $("#introVideo");
+    function gone() {
       intro.classList.add("is-gone");
-      var v = $("#introVideo"); if (v) { v.pause(); v.removeAttribute("src"); v.load(); }
-    }, 750);
+      if (v) { v.pause(); v.removeAttribute("src"); v.load(); }
+    }
+    // setTimeout 0: espera a que se pinten clases y planes antes de observarlos
+    if (fast) { if (intro) gone(); setTimeout(kickReveal, 0); return; }
+    intro.classList.add("is-leaving");
+    if (keepAudio && v && !v.paused) {
+      v.addEventListener("ended", gone);
+      setTimeout(gone, 2500);
+    } else {
+      if (v) v.pause();
+      setTimeout(gone, 750);
+    }
     setTimeout(kickReveal, 350);
   }
   if (!intro || seen || reduce) { endIntro(true); }
   else {
-    // Video de la marca: vertical en celular, horizontal en pantallas anchas
-    var iv = $("#introVideo");
+    // Video de la marca con música: vertical en celular, horizontal en pantallas anchas
+    var iv = $("#introVideo"), enter = $("#introEnter");
     var base = "assets/video/intro_" + (window.matchMedia("(max-aspect-ratio: 1/1)").matches ? "v" : "h");
     var started = false;
-    iv.muted = true;
     iv.poster = base + ".jpg";
-    iv.addEventListener("playing", function () { started = true; });
-    iv.addEventListener("ended", function () { endIntro(false); });
-    iv.addEventListener("error", function () { endIntro(false); });
     iv.src = base + ".mp4";
-    var pr = iv.play();
-    if (pr && pr.catch) pr.catch(function () { endIntro(false); }); // sin reproducción automática: entra directo
-    // Con conexión lenta no se hace esperar: si no arranca en 3 s, abre la página
-    setTimeout(function () { if (!started) endIntro(false); }, 3000);
-    setTimeout(function () { endIntro(false); }, 9000);
-    $("#introSkip").addEventListener("click", function () { endIntro(false); });
-    intro.addEventListener("click", function (e) { if (e.target.id !== "introSkip") endIntro(false); });
+    iv.addEventListener("playing", function () { started = true; });
+    iv.addEventListener("error", function () { endIntro(false); });
+    // La imagen dura 6 s; al terminar se abre la página y la música da su último golpe
+    function watch() {
+      if (introDone) return;
+      if (iv.currentTime >= 5.97 || iv.ended) { endIntro(false, true); return; }
+      requestAnimationFrame(watch);
+    }
+    iv.addEventListener("play", function () { requestAnimationFrame(watch); });
+    function play() {
+      iv.muted = false;
+      var pr = iv.play();
+      return pr && pr.then ? pr : Promise.resolve();
+    }
+    function startWithSound() {
+      enter.hidden = true;
+      play().catch(function () { endIntro(false); });
+      // Con conexión lenta no se hace esperar: si no arranca en 4 s, abre la página
+      setTimeout(function () { if (!started) endIntro(false); }, 4000);
+      setTimeout(function () { endIntro(false); }, 12000);
+    }
+    // Los navegadores no dejan sonar música sin un toque: si lo bloquean, aparece “Entrar”
+    play().then(function () {
+      setTimeout(function () { if (!started) endIntro(false); }, 4000);
+      setTimeout(function () { endIntro(false); }, 12000);
+    }, function () {
+      if (introDone) return;
+      enter.hidden = false;
+    });
+    enter.addEventListener("click", function (e) { e.stopPropagation(); startWithSound(); });
+    intro.addEventListener("click", function (e) {
+      if (!enter.hidden && e.target.id !== "introSkip") startWithSound();
+    });
+    $("#introSkip").addEventListener("click", function (e) { e.stopPropagation(); endIntro(false); });
   }
 
   /* ---------- Revelado al hacer scroll ---------- */
