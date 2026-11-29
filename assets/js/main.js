@@ -441,10 +441,41 @@
   }
   function say(el, html) { el.innerHTML = html; }
 
+  /* Errores junto a cada campo: se anuncian, se enlazan al campo y se van al corregirlo */
+  var ERR = { student: "Escribe tu nombre.", age: "Escribe tu edad, de 12 a 99 años.", level: "Elige una clase.", phone: "Escribe tu teléfono o WhatsApp." };
+  function errFor(field, id, text) {
+    var box = document.getElementById(id);
+    if (!box) {
+      box = document.createElement("span"); box.id = id; box.className = "field-err";
+      field.insertAdjacentElement("afterend", box);
+    }
+    box.textContent = text || "";
+    if (field.matches && field.matches("input, select")) {
+      if (text) { field.setAttribute("aria-invalid", "true"); field.setAttribute("aria-describedby", id); }
+      else { field.removeAttribute("aria-invalid"); field.removeAttribute("aria-describedby"); }
+    }
+  }
+  $$("#form input, #form select").forEach(function (el) {
+    ["input", "change"].forEach(function (ev) {
+      el.addEventListener(ev, function () { if (el.checkValidity()) errFor(el, "err-" + el.name, ""); });
+    });
+  });
+  daysEl.addEventListener("click", function () { errFor(daysEl, "err-days", ""); });
+  timesEl.addEventListener("click", function () { errFor(timesEl, "err-times", ""); });
+  var sendBtn = form.querySelector('button[type="submit"]');
+
   form.addEventListener("submit", function (e) {
     e.preventDefault();
-    if (!picked.date || !picked.time) { say(statusEl, "Elige un día y una hora antes de enviar."); return; }
-    if (!form.checkValidity()) { form.reportValidity(); return; }
+    say(statusEl, "");
+    var first = null;
+    if (!picked.date) { errFor(daysEl, "err-days", "Elige un día."); first = first || daysEl.querySelector(".chip"); }
+    else if (!picked.time) { errFor(timesEl, "err-times", "Elige una hora."); first = first || timesEl.querySelector(".chip"); }
+    $$("#form input, #form select").forEach(function (el) {
+      var bad = !el.checkValidity();
+      errFor(el, "err-" + el.name, bad ? ERR[el.name] : "");
+      if (bad && !first) first = el;
+    });
+    if (first) { first.focus(); say(statusEl, "Revisa lo que falta."); return; }
     var f = new FormData(form);
     var data = { nombre: f.get("student"), edad: f.get("age"), clase: f.get("level"), telefono: f.get("phone"), fecha: picked.label, hora: picked.time };
     var msg = "Hola, quiero agendar una clase de prueba de balletfit.\n" +
@@ -455,6 +486,7 @@
     var link = wa(msg);
     if (CONFIG.formEndpoint) {
       say(statusEl, "Enviando solicitud...");
+      sendBtn.disabled = true; sendBtn.setAttribute("aria-busy", "true");
       fetch(CONFIG.formEndpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json", "Accept": "application/json" },
@@ -465,7 +497,7 @@
         form.reset();
       }).catch(function () {
         say(statusEl, 'No se pudo enviar. <a href="' + link + '" target="_blank" rel="noopener">Envíala por WhatsApp</a>.');
-      });
+      }).then(function () { sendBtn.disabled = false; sendBtn.removeAttribute("aria-busy"); });
     } else {
       window.open(link, "_blank", "noopener");
       say(statusEl, "Se abrió WhatsApp con tu solicitud. Envía el mensaje para terminar.");
