@@ -148,6 +148,16 @@
     $("#introSkip").addEventListener("click", function (e) { e.stopPropagation(); endIntro(false); });
   }
 
+  /* ---------- Color de fondo por sección (blanco, malva o carbón) ---------- */
+  // La sección que cruza el centro de la pantalla decide el color de toda la página
+  var toned = $$("[data-tone]");
+  if ("IntersectionObserver" in window && toned.length) {
+    var tio = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) document.body.setAttribute("data-tone", e.target.getAttribute("data-tone")); });
+    }, { rootMargin: "-48% 0px -48% 0px" });
+    toned.forEach(function (sec) { tio.observe(sec); });
+  }
+
   /* ---------- Revelado al hacer scroll ---------- */
   function kickReveal() {
     var items = $$(".reveal");
