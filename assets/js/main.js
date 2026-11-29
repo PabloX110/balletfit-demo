@@ -101,30 +101,45 @@
     }
     // Arranca de una vez con sonido. Si el navegador no deja sonar sin un toque,
     // el video sigue igual (sin pausa ni botón) y el sonido entra al primer toque o tecla
-    var gestures = ["pointerdown", "touchstart", "keydown"], snd = $("#introSound");
+    // Solo estos eventos cuentan como toque para el navegador (touchstart no: en celular pausaría el video)
+    var gestures = ["pointerdown", "pointerup", "touchend", "click", "keydown"], snd = $("#introSound");
+    function listen(on) {
+      gestures.forEach(function (g) { (on ? window.addEventListener : window.removeEventListener).call(window, g, unmute, true); });
+    }
     function paintSound() {
       snd.classList.toggle("is-muted", iv.muted);
       snd.setAttribute("aria-pressed", iv.muted ? "true" : "false");
       snd.setAttribute("aria-label", iv.muted ? "Activar sonido" : "Quitar sonido");
     }
     iv.addEventListener("volumechange", paintSound);
+    // Intenta poner la música; si el navegador todavía no la deja, el video sigue mudo sin pausarse
+    function soundOn(keepListening) {
+      iv.muted = false;
+      iv.play().then(function () {
+        if (iv.paused || iv.muted) throw 0;
+        listen(false);
+      }).catch(function () {
+        if (introDone) return;
+        iv.muted = true; iv.play().catch(function () {});
+        if (keepListening) listen(true);
+      });
+    }
     function unmute(e) {
       // el botón de sonido de la esquina decide por sí mismo
       if (e && e.target && e.target.closest && e.target.closest("#introSound")) return;
-      gestures.forEach(function (g) { window.removeEventListener(g, unmute, true); });
-      if (introDone || !iv.muted) return;
-      iv.muted = false;
-      iv.play().catch(function () {});
+      // con el dedo, el toque cuenta al levantarlo (pointerup / touchend), no al apoyarlo
+      if (e && e.type === "pointerdown" && e.pointerType && e.pointerType !== "mouse") return;
+      if (introDone) { listen(false); return; }
+      if (iv.muted) soundOn(true);
     }
     snd.addEventListener("click", function (e) {
       e.stopPropagation();
-      gestures.forEach(function (g) { window.removeEventListener(g, unmute, true); });
-      iv.muted = !iv.muted;
-      if (!iv.muted) iv.play().catch(function () {});
+      listen(false);
+      if (iv.muted) soundOn(false); else iv.muted = true;
     });
     play(false).catch(function () {
       if (introDone) return;
-      gestures.forEach(function (g) { window.addEventListener(g, unmute, true); });
+      listen(true);
       return play(true);
     }).then(paintSound, function () { endIntro(false); });
     // Con conexión lenta no se hace esperar: si no arranca en 4 s, abre la página
