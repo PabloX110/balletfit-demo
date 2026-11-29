@@ -85,10 +85,12 @@
     iv.src = base + ".mp4";
     iv.addEventListener("playing", function () { started = true; });
     iv.addEventListener("error", function () { endIntro(false); });
-    // La imagen dura 6 s; al terminar se abre la página y la música da su último golpe
+    // La imagen dura 9 s y termina en el logo; se deja leer un momento y se abre la página
+    // mientras el último acorde sigue sonando
+    var END = 9.0, HOLD = 0.8;
     function watch() {
       if (introDone) return;
-      if (iv.currentTime >= 5.97 || iv.ended) { endIntro(false, true); return; }
+      if (iv.currentTime >= END + HOLD || iv.ended) { endIntro(false, true); return; }
       requestAnimationFrame(watch);
     }
     iv.addEventListener("play", function () { requestAnimationFrame(watch); });
@@ -102,12 +104,12 @@
       play().catch(function () { endIntro(false); });
       // Con conexión lenta no se hace esperar: si no arranca en 4 s, abre la página
       setTimeout(function () { if (!started) endIntro(false); }, 4000);
-      setTimeout(function () { endIntro(false); }, 12000);
+      setTimeout(function () { endIntro(false); }, 15000);
     }
     // Los navegadores no dejan sonar música sin un toque: si lo bloquean, aparece “Entrar”
     play().then(function () {
       setTimeout(function () { if (!started) endIntro(false); }, 4000);
-      setTimeout(function () { endIntro(false); }, 12000);
+      setTimeout(function () { endIntro(false); }, 15000);
     }, function () {
       if (introDone) return;
       enter.hidden = false;
