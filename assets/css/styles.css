@@ -653,3 +653,26 @@ html.hmode .steps { grid-template-columns: repeat(4, 190px); column-gap: 36px; }
 .lead, .section__head p, .book-intro p { text-wrap: balance; }
 .plan h3 { margin-bottom: 10px; }
 .hero__hint span::after { animation: none; }
+
+/* =====================================================================
+   Minimalismo editorial: esquinas finas, líneas de 1px, sin sombras,
+   fotos un poco menos saturadas para que casen con la paleta
+   ===================================================================== */
+:root { --radius: 12px; --shadow: none; }
+.btn, .intro__skip, .chk, .tabs button { border-radius: 6px; }
+.btn { border-width: 1px; }
+.btn:active { transform: scale(.98); }
+.tabs { border-radius: 8px; }
+.chip, .form input, .form select { border-radius: 6px; border-width: 1px; }
+.book { border-radius: 12px; box-shadow: none; border: 1px solid var(--mauve); }
+.modal { border-radius: 12px; }
+.acc__item { border-radius: 12px; transition: box-shadow .2s ease; }
+.acc__item:hover { box-shadow: 0 2px 8px rgba(45, 45, 46, .04); }
+.class-card__clip { border-radius: 12px; }
+/* líneas finas en malva; el plan recomendado lleva la línea en carbón */
+.step, html.hmode .step, .plan { border-top-color: var(--mauve); }
+.plan--featured { border-top: 2px solid var(--ink); padding-top: 25px; }
+/* preguntas: + para abrir, − para cerrar */
+.faq details[open] summary::after { content: "\2212"; transform: none; }
+/* fotos y videos más calmados, sin tonos que choquen con la marca */
+.clip { filter: saturate(.72) contrast(1.03); }
