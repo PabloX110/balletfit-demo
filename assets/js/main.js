@@ -78,7 +78,7 @@
   if (!intro || seen || reduce) { endIntro(true); }
   else {
     // Video de la marca con música: vertical en celular, horizontal en pantallas anchas
-    var iv = $("#introVideo"), enter = $("#introEnter");
+    var iv = $("#introVideo");
     var base = "assets/video/intro_" + (window.matchMedia("(max-aspect-ratio: 1/1)").matches ? "v" : "h");
     var started = false;
     iv.poster = base + ".jpg";
@@ -94,30 +94,28 @@
       requestAnimationFrame(watch);
     }
     iv.addEventListener("play", function () { requestAnimationFrame(watch); });
-    function play() {
-      iv.muted = false;
+    function play(muted) {
+      iv.muted = muted;
       var pr = iv.play();
       return pr && pr.then ? pr : Promise.resolve();
     }
-    function startWithSound() {
-      enter.hidden = true;
-      play().catch(function () { endIntro(false); });
-      // Con conexión lenta no se hace esperar: si no arranca en 4 s, abre la página
-      setTimeout(function () { if (!started) endIntro(false); }, 4000);
-      setTimeout(function () { endIntro(false); }, 15000);
+    // Arranca de una vez con sonido. Si el navegador no deja sonar sin un toque,
+    // el video sigue igual (sin pausa ni botón) y el sonido entra al primer toque o tecla
+    var gestures = ["pointerdown", "touchstart", "keydown"];
+    function unmute() {
+      gestures.forEach(function (g) { window.removeEventListener(g, unmute, true); });
+      if (introDone || !iv.muted) return;
+      iv.muted = false;
+      iv.play().catch(function () {});
     }
-    // Los navegadores no dejan sonar música sin un toque: si lo bloquean, aparece “Entrar”
-    play().then(function () {
-      setTimeout(function () { if (!started) endIntro(false); }, 4000);
-      setTimeout(function () { endIntro(false); }, 15000);
-    }, function () {
+    play(false).catch(function () {
       if (introDone) return;
-      enter.hidden = false;
-    });
-    enter.addEventListener("click", function (e) { e.stopPropagation(); startWithSound(); });
-    intro.addEventListener("click", function (e) {
-      if (!enter.hidden && e.target.id !== "introSkip") startWithSound();
-    });
+      gestures.forEach(function (g) { window.addEventListener(g, unmute, true); });
+      return play(true);
+    }).catch(function () { endIntro(false); });
+    // Con conexión lenta no se hace esperar: si no arranca en 4 s, abre la página
+    setTimeout(function () { if (!started) endIntro(false); }, 4000);
+    setTimeout(function () { endIntro(false); }, 15000);
     $("#introSkip").addEventListener("click", function (e) { e.stopPropagation(); endIntro(false); });
   }
 
