@@ -81,8 +81,8 @@
     var iv = $("#introVideo");
     var base = "assets/video/intro_" + (window.matchMedia("(max-aspect-ratio: 1/1)").matches ? "v" : "h");
     var started = false;
-    iv.poster = base + ".jpg";
-    iv.src = base + ".mp4";
+    iv.poster = base + ".jpg?v=3";
+    iv.src = base + ".mp4?v=3";
     iv.addEventListener("playing", function () { started = true; });
     iv.addEventListener("error", function () { endIntro(false); });
     // La imagen dura 9 s y termina en el logo; se deja leer un momento y se abre la página

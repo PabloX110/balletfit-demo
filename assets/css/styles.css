@@ -748,3 +748,18 @@ html.smode .hero > .hero__art { margin: auto 0 0; }
 html.smode .hero > .hero__copy { margin: 0 0 auto; }
 /* smode: nada se aplasta si el capítulo no cabe; se baja dentro de él */
 html.smode main > section > *, html.smode .foot > * { flex-shrink: 0; }
+
+/* =====================================================================
+   Movimiento afinado: más ágil donde se repite, cada propiedad con su curva
+   ===================================================================== */
+/* acordeón del método (se abre al pasar el mouse muchas veces): 450 ms con arranque rápido */
+html.hmode .acc__item { transition: flex .45s var(--ease-drawer), box-shadow .2s ease; }
+html.hmode .acc__item.is-open .acc__body { transition-delay: .12s; }
+html.hmode .acc__body { transition: opacity .25s ease, translate .35s var(--ease); }
+/* marca del capítulo activo: indicador, no espectáculo */
+.chapters a::after { transition: transform .28s var(--ease); }
+/* WhatsApp sobre el cierre oscuro: botón blanco limpio en vez de un anillo malva alrededor */
+body[data-tone="ink"] .wa-float { background: #fff; box-shadow: 0 10px 24px rgba(0, 0, 0, .25); }
+body[data-tone="ink"] .wa-float svg { fill: var(--ink); }
+.wa-float { transition: transform .2s var(--ease), background-color .3s ease; }
+.wa-float svg { transition: fill .3s ease; }
