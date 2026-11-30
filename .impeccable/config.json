@@ -1,0 +1,35 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-11-30T05:41:02.882Z",
+        "reason": "User requested: giant hero letters in constant motion like the daiki reference"
+      },
+      {
+        "rule": "oversized-h1",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-11-30T05:41:02.947Z",
+        "reason": "User requested: giant single-line marquee headline behind the logo"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "assets/css/styles.css"
+        ],
+        "createdAt": "2026-11-30T05:41:03.009Z",
+        "reason": "Agent: matches are rotated border-left plus border-bottom checkmark glyphs, not side accent borders"
+      }
+    ]
+  }
+}

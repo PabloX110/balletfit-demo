@@ -80,13 +80,13 @@
     var iv = $("#introVideo");
     var base = "assets/video/intro_" + (window.matchMedia("(max-aspect-ratio: 1/1)").matches ? "v" : "h");
     var started = false;
-    iv.poster = base + ".jpg?v=5";
-    iv.src = base + ".mp4?v=5";
+    iv.poster = base + ".jpg?v=6";
+    iv.src = base + ".mp4?v=6";
     iv.addEventListener("playing", function () { started = true; });
     iv.addEventListener("error", function () { endIntro(false); });
-    // La imagen dura 2 s y termina en el logo quieto, en el mismo lugar donde la portada lo tiene:
+    // La imagen dura 5.9 s (sin el compás de las palabras) y termina en el logo quieto, en el mismo lugar donde la portada lo tiene:
     // se abre la página justo ahí mientras el último acorde sigue sonando
-    var END = 1.96, HOLD = 0;
+    var END = 5.86, HOLD = 0;
     function watch() {
       if (introDone) return;
       if (iv.currentTime >= END + HOLD || iv.ended) { endIntro(false, true); return; }
@@ -143,7 +143,7 @@
     }).then(paintSound, function () { endIntro(false); });
     // Con conexión lenta no se hace esperar: si no arranca en 4 s, abre la página
     setTimeout(function () { if (!started) endIntro(false); }, 4000);
-    setTimeout(function () { endIntro(false); }, 9000);
+    setTimeout(function () { endIntro(false); }, 12000);
   }
 
   /* ---------- Scroll horizontal por capítulos (solo computadora) ---------- */
