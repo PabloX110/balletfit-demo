@@ -1160,3 +1160,51 @@ body.is-open .hero__mark { opacity: 0; filter: blur(4px); }
 body.is-open .tile .clip { filter: saturate(.88) contrast(1.04); }
 /* el video de piso: Andy está en la parte de abajo del cuadro */
 .tile[data-tile="c2"] .clip { object-position: 50% 80%; }
+
+/* =====================================================================
+   Portada v3: sin el logo transparente. La intro termina en el muñeco plano,
+   el muñeco 3D aparece encima en el mismo lugar y las letras gigantes entran detrás
+   ===================================================================== */
+.hero, html.hmode .hero { height: 170vh; }
+@media (max-width: 640px) { .hero, html.hmode .hero { height: 150vh; } }
+@media (prefers-reduced-motion: reduce) { .hero, html.hmode .hero { height: 100svh; } }
+.hero .marq { opacity: 0; transform: translate3d(0, 40px, 0); transition: opacity 1s ease .45s, transform 1.2s cubic-bezier(.23, 1, .32, 1) .45s; }
+body.is-open .hero .marq { opacity: 1; transform: none; }
+/* el cuadro plano se queda hasta que el 3D ya se ve; luego se disuelve sin desenfoque */
+body.is-open .hero__mark { opacity: 1; filter: none; }
+body.is-open.has-3d .hero__mark { opacity: 0; transition: opacity 1s cubic-bezier(.45, 0, .2, 1) .15s; }
+@media (prefers-reduced-motion: reduce) { .hero .marq, body.is-open.has-3d .hero__mark { transition: none; transform: none; } }
+
+/* ---------- Logo con «Guatemala»: más grande para que se lea ---------- */
+.top__brand img { width: 210px; }
+@media (max-width: 560px) { .top__brand img { width: 158px; } }
+
+/* ---------- Menú de vidrio líquido arriba a la derecha, siempre a la vista ---------- */
+.top__glass { position: relative; left: auto; right: auto; bottom: auto; margin: 0 0 0 auto; width: auto; max-width: none; }
+@media (max-width: 1080px) {
+  .top__glass .top__nav { inset: calc(84px + env(safe-area-inset-top, 0px)) 12px auto 12px; transform: translateY(-12px); opacity: 0; visibility: hidden;
+    transition: transform .35s cubic-bezier(.23, 1, .32, 1), opacity .25s ease, visibility 0s linear .35s; }
+  .top__glass .top__nav.is-open { transform: none; opacity: 1; visibility: visible; transition: transform .35s cubic-bezier(.23, 1, .32, 1), opacity .25s ease, visibility 0s; }
+}
+/* ---------- En celular, el logo corto con «GT» (se lee mejor chiquito) ---------- */
+.top__brand img.top__logo--gt { display: none; }
+@media (max-width: 560px) {
+  .top__brand img.top__logo { display: none; }
+  .top__brand img.top__logo--gt { display: block; position: static; opacity: 1; width: auto; height: 38px; }
+}
+
+/* ---------- Menú más chico, para que no tape nada de la página ---------- */
+.top__glass { padding: 3px; gap: 2px; }
+.top__glass .top__nav a, .top__link { padding: 6px 11px; font-size: .8rem; }
+.top__glass .btn--sm, .top__actions .btn--sm { padding: 6px 13px; font-size: .8rem; min-height: 0; }
+.top__menu { width: 34px; height: 34px; }
+.top__menu span { left: 9px; right: 9px; }
+.top__menu span:first-child { top: 12px; }
+.top__menu span:last-child { top: 21px; }
+@media (max-width: 1080px) {
+  .top__glass .top__nav { inset: calc(66px + env(safe-area-inset-top, 0px)) 12px auto auto; width: min(280px, calc(100vw - 24px)); }
+  .top__glass .top__nav a { padding: 11px 14px; font-size: .95rem; }
+}
+/* el muñeco plano se vuelve 3D en un instante (si el cruce dura mucho se ven dos muñecos) */
+.logo3d { transition: opacity .4s ease; }
+body.is-open.has-3d .hero__mark { transition: opacity .4s ease .04s; }

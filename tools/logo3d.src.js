@@ -14,11 +14,8 @@ const INK = "#2d2d2e", MAUVE = "#af909f";
 // Pose por sección: x, y = centro del logo en fracción de la pantalla; h = alto del logo
 // en fracción del alto de la pantalla; ry = giro de reposo (radianes). y > 1 = fuera, abajo.
 const WIDE = {
-  // Portada: escondido arriba mientras el logo-ventana se abre; baja al centro cuando los videos se acomodan
-  // Portada: escondido arriba; al bajar entra al MISMO lugar y tamaño del logo transparente (mark: true)
-  inicio:          { x: 0.50, y: -0.45, h: 0.56, ry: 0, above: true },
-  "inicio@.58":    { x: 0.50, y: -0.45, h: 0.56, ry: 0, above: true },
-  "inicio@.8":     { mark: true, ry: 0 },
+  // Portada: aparece justo donde termina la intro (el mismo muñeco plano), con las letras gigantes detrás
+  inicio:          { mark: true, ry: 0 },
   "inicio>":       { mark: true, ry: 0 },
   metodo:          { x: 0.82, y: 0.52, h: 0.52, ry: -0.42 },  // a un lado de las disciplinas, como la piedra de daiki
   andy:            { x: 0.92, y: 0.15, h: 0.17, ry: -0.3 },   // chiquito en la esquina mientras se lee la frase y corre la galería
@@ -35,9 +32,7 @@ const WIDE = {
 };
 // En celular no hay un costado libre: el logo vive en la portada y al bajar se va hacia abajo
 const NARROW = {
-  inicio:          { x: 0.50, y: -0.45, h: 0.40, ry: 0, above: true },
-  "inicio@.58":    { x: 0.50, y: -0.45, h: 0.40, ry: 0, above: true },
-  "inicio@.8":     { mark: true, ry: 0 },
+  inicio:          { mark: true, ry: 0 },
   "inicio>":       { mark: true, ry: 0 },
   metodo:          { x: 0.62, y: 1.45, h: 0.30, ry: 0 },
   clases:          { x: 0.62, y: 1.45, h: 0.30, ry: 0 },   // sigue escondido sobre las fotos de Andy
@@ -82,19 +77,21 @@ let modelH = 1;
 
 // ---------- estado ----------
 let vw = 0, vh = 0, anchors = [], ready = false, shown = false;
-const cur = { x: 0.5, y: -0.4, h: 0.5, ry: 0, rx: 0 };
+const cur = { x: 0.5, y: -0.4, h: 0.5, ry: 0, rx: 0, rz: 0 };
+let shownAt = 0;
 let lastY = window.scrollY, vel = 0, t0 = performance.now();
 
-const INTRO_MARK = { h: { W: 1920, H: 1080, x: 674, y: 150, w: 561, h: 775 }, v: { W: 1080, H: 1920, x: 150, y: 430, w: 765, h: 1053 } };
+const INTRO_MARK = { h: { W: 1920, H: 1080, x: 678, y: 156, w: 552, h: 762 }, v: { W: 1080, H: 1920, x: 156, y: 438, w: 753, h: 1037 } };
 function markPose() {
   const cw = document.documentElement.clientWidth || vw;
   const im = INTRO_MARK[matchMedia("(max-aspect-ratio: 1/1)").matches ? "v" : "h"];
   const s = Math.max(cw / im.W, vh / im.H), ox = (cw - im.W * s) / 2, oy = (vh - im.H * s) / 2;
-  const h = im.h * s / vh;
-  return { x: (ox + (im.x + im.w / 2) * s) / vw, y: (oy + (im.y + im.h / 2) * s) / vh, h };
+  // ajuste medido contra el último cuadro de la intro: el 3D encaja con el muñeco plano (1 % más chico y un poco más abajo)
+  const h = im.h * s / vh * 0.99;
+  return { x: (ox + (im.x + im.w / 2) * s) / vw + 0.003 * h * vh / vw, y: (oy + (im.y + im.h / 2) * s) / vh + 0.013 * h, h };
 }
 function resolve(pose) {
-  if (pose.mark) return { ...markPose(), ry: pose.ry };
+  if (pose.mark) return { ...markPose(), ry: pose.ry, rz: 0.035 }; // con 2° de inclinación, como el muñeco plano
   if (pose.above) { const m = markPose(); return { x: m.x, y: -0.6, h: m.h, ry: pose.ry }; }
   return pose;
 }
@@ -132,16 +129,16 @@ const lerp = (a, b, t) => a + (b - a) * t;
 
 // Pose objetivo para un scroll dado (con un tramo de reposo en cada sección)
 function target(sy) {
-  if (!anchors.length) return { x: 0.5, y: 0.5, h: 0.5, ry: 0, turns: 0 };
+  if (!anchors.length) return { x: 0.5, y: 0.5, h: 0.5, ry: 0, rz: 0, turns: 0 };
   let i = 0;
   while (i < anchors.length - 1 && sy >= anchors[i + 1].y) i++;
   const a = anchors[i], b = anchors[i + 1];
-  if (!b) return { ...a.pose, turns: a.k };
+  if (!b) return { ...a.pose, rz: a.pose.rz || 0, turns: a.k };
   const raw = clamp((sy - a.y) / Math.max(1, b.y - a.y));
   const t = smooth(clamp((raw - 0.12) / 0.76));
   return {
     x: lerp(a.pose.x, b.pose.x, t), y: lerp(a.pose.y, b.pose.y, t), h: lerp(a.pose.h, b.pose.h, t),
-    ry: lerp(a.pose.ry, b.pose.ry, t), turns: lerp(a.k, b.k, t),
+    ry: lerp(a.pose.ry, b.pose.ry, t), rz: lerp(a.pose.rz || 0, b.pose.rz || 0, t), turns: lerp(a.k, b.k, t),
   };
 }
 
@@ -149,6 +146,7 @@ function apply() {
   const s = (cur.h * viewH) / modelH;
   rig.scale.setScalar(s);
   rig.position.set((cur.x - 0.5) * viewH * camera.aspect, (0.5 - cur.y) * viewH, 0);
+  rig.rotation.z = cur.rz;
   spin.rotation.set(cur.rx, cur.ry, 0);
 }
 
@@ -157,15 +155,16 @@ function frame(now) {
   if (!ready) return;
   const intro = document.body.classList.contains("is-intro");
   if (intro || document.hidden) return;
-  if (!shown) { shown = true; canvas.classList.add("is-on"); }
+  if (!shown) { shown = true; shownAt = now; canvas.classList.add("is-on"); document.dispatchEvent(new Event("logo3d:on")); }
 
   const sy = window.scrollY;
   const dt = Math.min(0.05, (now - t0) / 1000); t0 = now;
   vel = lerp(vel, (sy - lastY) / Math.max(dt, 0.001), 0.15); lastY = sy;
 
   const g = target(sy);
-  const idle = reduce ? 0 : Math.sin(now / 2400) * 0.12;
-  const goal = { x: g.x, y: g.y, h: g.h, ry: g.ry + (reduce ? 0 : g.turns * Math.PI * 2) + idle, rx: reduce ? 0 : clamp(vel / 9000, -0.18, 0.18) };
+  // vaivén suave que arranca en 0 al aparecer (así aparece de frente, igual que el muñeco plano)
+  const idle = reduce ? 0 : Math.sin((now - shownAt) / 2400) * 0.12;
+  const goal = { x: g.x, y: g.y, h: g.h, ry: g.ry + (reduce ? 0 : g.turns * Math.PI * 2) + idle, rx: reduce ? 0 : clamp(vel / 9000, -0.18, 0.18), rz: g.rz };
   // inercia: el logo sigue al scroll con un poco de retraso, como si flotara
   const k = reduce ? 1 : 1 - Math.pow(0.0009, dt);
   for (const p in goal) cur[p] = lerp(cur[p], goal[p], p === "ry" ? k * 0.8 : k);
@@ -203,8 +202,8 @@ new GLTFLoader().load(MODEL, (gltf) => {
   spin.add(model);
   layout();
   const g = target(window.scrollY);
-  // primera aparición: baja desde arriba hasta su lugar
-  Object.assign(cur, { x: g.x, y: reduce ? g.y : -0.45, h: g.h, ry: g.ry - (reduce ? 0 : Math.PI * 2) + g.turns * Math.PI * 2, rx: 0 });
+  // primera aparición: justo encima del muñeco plano con que termina la intro (mismo lugar, mismo tamaño, de frente)
+  Object.assign(cur, { x: g.x, y: g.y, h: g.h, ry: g.ry + g.turns * Math.PI * 2, rx: 0, rz: g.rz });
   apply();
   ready = true;
 }, undefined, () => canvas.remove());
