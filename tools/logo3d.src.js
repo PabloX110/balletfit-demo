@@ -17,8 +17,8 @@ const WIDE = {
   // Portada: escondido arriba mientras el logo-ventana se abre; baja al centro cuando los videos se acomodan
   // Portada: escondido arriba; al bajar entra al MISMO lugar y tamaño del logo transparente (mark: true)
   inicio:          { x: 0.50, y: -0.45, h: 0.56, ry: 0, above: true },
-  "inicio@.1":     { x: 0.50, y: -0.45, h: 0.56, ry: 0, above: true },
-  "inicio@.42":    { mark: true, ry: 0 },
+  "inicio@.58":    { x: 0.50, y: -0.45, h: 0.56, ry: 0, above: true },
+  "inicio@.8":     { mark: true, ry: 0 },
   "inicio>":       { mark: true, ry: 0 },
   metodo:          { x: 0.82, y: 0.52, h: 0.52, ry: -0.42 },  // a un lado de las disciplinas, como la piedra de daiki
   andy:            { x: 0.92, y: 0.15, h: 0.17, ry: -0.3 },   // chiquito en la esquina mientras se lee la frase y corre la galería
@@ -36,8 +36,8 @@ const WIDE = {
 // En celular no hay un costado libre: el logo vive en la portada y al bajar se va hacia abajo
 const NARROW = {
   inicio:          { x: 0.50, y: -0.45, h: 0.40, ry: 0, above: true },
-  "inicio@.1":     { x: 0.50, y: -0.45, h: 0.40, ry: 0, above: true },
-  "inicio@.42":    { mark: true, ry: 0 },
+  "inicio@.58":    { x: 0.50, y: -0.45, h: 0.40, ry: 0, above: true },
+  "inicio@.8":     { mark: true, ry: 0 },
   "inicio>":       { mark: true, ry: 0 },
   metodo:          { x: 0.62, y: 1.45, h: 0.30, ry: 0 },
   clases:          { x: 0.62, y: 1.45, h: 0.30, ry: 0 },   // sigue escondido sobre las fotos de Andy

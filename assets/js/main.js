@@ -335,7 +335,10 @@
     b1: [.40, .08, .27, .38], a2: [.04, .31, .30, .2], c2: [.56, .5, .36, .15],
     a1: [.33, .63, .2, .3], b2: [.12, .5, .16, .12], c1: [.62, .0, .17, .12]
   };
-  var FALL = [0.05, 0, 0.09, 0.03, 0.12, 0.07]; // orden en que se sueltan los recuadros
+  var FALL = [0.05, 0, 0.09, 0.03, 0.12, 0.07]; // orden en que se van los recuadros
+  var DEPTH = [1, 0.75, 1.25, 0.9, 1.1, 0.7];      // qué tan "cerca" está cada uno (velocidad al acercarse)
+  var FOCUS = [0.415, 0.4];                         // punto del logo (vidrio gris del cuerpo) por donde se entra
+  var deepEl = $("#heroDeep");
   var PAD = { x: 10 / 277.2, y: 10 / 396.7 }; // la máscara de borde suave tiene 10 unidades de margen
   var HP = { m: null, len: 1, vw: 0, vh: 0 };
   var clamp01 = function (v) { return Math.min(1, Math.max(0, v)); };
@@ -348,7 +351,10 @@
     var s = Math.max(vw / im.W, vh / im.H), ox = (vw - im.W * s) / 2, oy = (vh - im.H * s) / 2;
     HP.m = { x: ox + im.x * s, y: oy + im.y * s, w: im.w * s, h: im.h * s };
     HP.vw = vw; HP.vh = vh;
-    heroMark.style.cssText = "left:" + HP.m.x + "px;top:" + HP.m.y + "px;width:" + HP.m.w + "px;height:" + HP.m.h + "px";
+    // la portada arranca con el ÚLTIMO CUADRO EXACTO del video (mismo encuadre cover), y desde ahí se disuelve en el vidrio
+    var endSrc = "assets/video/intro_" + (portrait ? "v" : "h") + "_end.jpg?v=1";
+    if (heroMark.getAttribute("src") !== endSrc) heroMark.setAttribute("src", endSrc);
+    heroMark.style.cssText = "";
     HP.len = Math.max(1, heroEl.offsetHeight - heroPin.offsetHeight);
     if (marq) marq.style.animationDuration = Math.max(18, marq.scrollWidth / 2 / 95).toFixed(1) + "s";
     heroPaint();
@@ -357,37 +363,51 @@
     if (!HP.m) return;
     var m = HP.m;
     var p = reduce ? 0 : clamp01(window.scrollY / HP.len);
-    // 1) misma escena: el logo transparente se queda quieto; los videos se sueltan del logo y caen
-    var k = 1;
-    var cx = m.x + m.w * 0.5, cy = m.y + m.h * 0.5;
-    var R = function (x, y, w, h) { return [cx + (x - cx) * k, cy + (y - cy) * k, w * k, h * k]; };
-    var r = R(m.x - PAD.x * m.w, m.y - PAD.y * m.h, m.w * (1 + 2 * PAD.x), m.h * (1 + 2 * PAD.y));
+    var vw = HP.vw, vh = HP.vh;
+    // Como podium.global al bajar, en 4 tiempos:
+    // 1) ENTRAR (p 0 → .30): la cámara se mete en el logo: la silueta crece muchísimo y su vidrio llena la pantalla;
+    //    los videos crecen más lento (están "más cerca"), así se sienten flotando adentro
+    var z = clamp01(p / 0.30), zi = Math.pow(z, 2.2), ks = 1 + 15 * zi;
+    var fx = m.x + FOCUS[0] * m.w, fy = m.y + FOCUS[1] * m.h;               // punto del logo al que se entra
+    var pe = ease(z), sx = fx + (vw * 0.5 - fx) * pe, sy = fy + (vh * 0.5 - fy) * pe; // y se va al centro
+    var S = function (x, y, w, h, k) { return [sx + (x - fx) * k, sy + (y - fy) * k, w * k, h * k]; };
+    var r = S(m.x - PAD.x * m.w, m.y - PAD.y * m.h, m.w * (1 + 2 * PAD.x), m.h * (1 + 2 * PAD.y), ks);
     media.style.webkitMaskPosition = media.style.maskPosition = r[0].toFixed(1) + "px " + r[1].toFixed(1) + "px, 0 0";
     media.style.webkitMaskSize = media.style.maskSize = r[2].toFixed(1) + "px " + r[3].toFixed(1) + "px, 100% 100%";
-    var g = R(m.x, m.y, m.w, m.h);
+    var g = S(m.x, m.y, m.w, m.h, ks);
     glass.style.cssText = "left:" + g[0].toFixed(1) + "px;top:" + g[1].toFixed(1) + "px;width:" + g[2].toFixed(1) + "px;height:" + g[3].toFixed(1) + "px";
-    if (rim) rim.style.cssText = glass.style.cssText;
-    // el vidrio se apaga mientras el logo 3D baja desde arriba a ocupar su mismo lugar
-    var fade = ease(clamp01((p - 0.06) / 0.3));
-    glass.style.opacity = (1 - fade).toFixed(3);
-    if (rim) rim.style.opacity = (1 - fade).toFixed(3);
-    // los recuadros salen de la silueta (se ven completos) y caen hacia abajo, uno tras otro
-    media.style.setProperty("--open", ease(clamp01((p - 0.02) / 0.08)).toFixed(3));
-    var allDown = true;
+    glass.style.visibility = p > 0.31 ? "hidden" : "";
+    if (rim) { rim.style.cssText = glass.style.cssText; rim.style.opacity = (1 - ease(clamp01((z - 0.3) / 0.35))).toFixed(3); rim.style.visibility = z >= 0.65 ? "hidden" : ""; }
+    // ya adentro, el vidrio (color del logo) es el fondo de la pantalla
+    var deep = 0.64 * ease(clamp01((p - 0.12) / 0.16)) + 0.3 * ease(clamp01((p - 0.28) / 0.12));
+    // 4) SALIR: el fondo se aclara a blanco mientras los videos se van para abajo
+    deep *= 1 - ease(clamp01((p - 0.6) / 0.14));
+    if (deepEl) { deepEl.style.opacity = deep.toFixed(3); deepEl.style.visibility = deep <= 0.001 ? "hidden" : "visible"; }
+    document.body.classList.toggle("is-deep", deep > 0.45);
+    media.classList.toggle("is-in", z >= 1);
+    media.style.setProperty("--open", ease(clamp01((z - 0.45) / 0.4)).toFixed(3));
+    // 2) ACERCARSE (p 0 → .62): cada video se acerca a su propia velocidad y se abre hacia los lados
+    var near = ease(clamp01(p / 0.62)), allDown = true;
     tiles.forEach(function (el, i) {
-      var c = INSIDE[el.getAttribute("data-tile")];
-      var t = R(m.x + c[0] * m.w, m.y + c[1] * m.h, c[2] * m.w, c[3] * m.h);
-      el.style.left = t[0].toFixed(1) + "px"; el.style.top = t[1].toFixed(1) + "px";
-      el.style.width = t[2].toFixed(1) + "px"; el.style.height = t[3].toFixed(1) + "px";
-      var f = clamp01((p - 0.04 - FALL[i % FALL.length]) / 0.24);
+      var c = INSIDE[el.getAttribute("data-tile")], d = DEPTH[i % DEPTH.length];
+      // en celular se acercan menos para que no se salgan de la pantalla
+      var gain = vw < 700 ? 0.85 : 1.5, kt = 1 + near * gain * d, spread = kt * (1 + (vw < 700 ? 0.12 : 0.35) * near * d);
+      var x0 = m.x + c[0] * m.w, y0 = m.y + c[1] * m.h, w0 = c[2] * m.w, h0 = c[3] * m.h;
+      // el centro del recuadro se aleja del punto de entrada; el tamaño crece con kt
+      var ccx = sx + (x0 + w0 / 2 - fx) * spread, ccy = sy + (y0 + h0 / 2 - fy) * spread;
+      var w = w0 * kt, h = h0 * kt, L = ccx - w / 2, T = ccy - h / 2;
+      el.style.left = L.toFixed(1) + "px"; el.style.top = T.toFixed(1) + "px";
+      el.style.width = w.toFixed(1) + "px"; el.style.height = h.toFixed(1) + "px";
+      // 3) BAJAR (p .48 → .74): se van para abajo uno tras otro
+      var f = clamp01((p - 0.48 - FALL[i % FALL.length] * 0.6) / 0.2);
       if (f < 1) allDown = false;
-      var dy = Math.pow(f, 2.1) * (HP.vh - t[1] + 40), rot = f * f * (i % 2 ? 7 : -6);
-      el.style.transform = f > 0 ? "translate3d(0," + dy.toFixed(1) + "px,0) rotate(" + rot.toFixed(2) + "deg)" : "";
+      var dy = Math.pow(f, 2) * (vh - T + 80);
+      el.style.transform = f > 0 ? "translate3d(0," + dy.toFixed(1) + "px,0)" : "";
     });
-    media.style.visibility = allDown && fade >= 1 ? "hidden" : "";
-    // 2) ya sin imágenes, entran las letras gigantes detrás del logo 3D
+    media.style.visibility = allDown ? "hidden" : "";
+    // 5) el logo 3D baja desde arriba (logo3d.js) y detrás entran las letras gigantes
     if (marq) {
-      var w = ease(clamp01((p - 0.4) / 0.16));
+      var w = ease(clamp01((p - 0.68) / 0.12));
       marq.parentNode.style.opacity = w.toFixed(3);
       marq.parentNode.style.transform = "translate3d(0," + ((1 - w) * 40).toFixed(1) + "px,0)";
     }
