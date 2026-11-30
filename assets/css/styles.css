@@ -1103,3 +1103,31 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 .bio .andy__body { margin-top: clamp(44px, 6vw, 72px); }
 html:has(.bio[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .bio[open], .bio[open]::backdrop { animation: none; } }
+
+/* =====================================================================
+   Logo transparente copiado de podium.global y entrada desde la intro
+   ===================================================================== */
+/* Vidrio: color del logo con degradado; videos en recuadros con su color real; encima, sombra interior en los bordes */
+.hero__glass, body:not(.is-open) .hero__glass { background: url("../img/mark_glass.svg") center / 100% 100% no-repeat; opacity: 1; transition: none; }
+.tile, body.is-open .tile { mix-blend-mode: normal; clip-path: none; opacity: .94; }
+.tile--slot { background: transparent; }
+.hero__rim { position: absolute; z-index: 1; pointer-events: none; background: url("../img/mark_rim.svg") center / 100% 100% no-repeat; }
+
+/* Entrada (motion graphic, como la carga de podium): el último cuadro de la intro (logo plano y sólido)
+   se vuelve vidrio oscuro con los videos apenas visibles, y en un segundo se aclara hasta quedar transparente */
+.hero__mark, body.is-open .hero__mark { -webkit-mask-image: none; mask-image: none; }
+.hero__mark { opacity: 1; filter: blur(0); transition: opacity 1.15s cubic-bezier(.45, 0, .2, 1) .08s, filter .9s cubic-bezier(.45, 0, .2, 1) .08s; }
+body.is-open .hero__mark { opacity: 0; filter: blur(3px); }
+.tile .clip, .tile img { filter: brightness(.42) saturate(.6); transition: filter 1.6s cubic-bezier(.33, 1, .68, 1) .18s; }
+body.is-open .tile .clip, body.is-open .tile img { filter: none; }
+@media (prefers-reduced-motion: reduce) {
+  .hero__mark, .tile .clip, .tile img { transition: none; }
+}
+
+/* Al bajar, la máscara se abre (--open) y los recuadros se ven completos mientras caen */
+.hero__media { --open: 0;
+  -webkit-mask-image: url("../img/mark_soft.svg"), linear-gradient(rgba(0, 0, 0, var(--open)), rgba(0, 0, 0, var(--open)));
+          mask-image: url("../img/mark_soft.svg"), linear-gradient(rgba(0, 0, 0, var(--open)), rgba(0, 0, 0, var(--open)));
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; contain: layout style; }
+.tile { will-change: transform; transform-origin: 50% 0; }
+.hero__glass, .hero__rim { will-change: opacity; }

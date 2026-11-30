@@ -15,10 +15,11 @@ const INK = "#2d2d2e", MAUVE = "#af909f";
 // en fracción del alto de la pantalla; ry = giro de reposo (radianes). y > 1 = fuera, abajo.
 const WIDE = {
   // Portada: escondido arriba mientras el logo-ventana se abre; baja al centro cuando los videos se acomodan
-  inicio:          { x: 0.50, y: -0.45, h: 0.56, ry: 0 },
-  "inicio@.36":    { x: 0.50, y: -0.45, h: 0.56, ry: 0 },
-  "inicio@.62":    { x: 0.50, y: 0.50, h: 0.56, ry: 0 },
-  "inicio>":       { x: 0.50, y: 0.50, h: 0.56, ry: 0 },
+  // Portada: escondido arriba; al bajar entra al MISMO lugar y tamaño del logo transparente (mark: true)
+  inicio:          { x: 0.50, y: -0.45, h: 0.56, ry: 0, above: true },
+  "inicio@.1":     { x: 0.50, y: -0.45, h: 0.56, ry: 0, above: true },
+  "inicio@.42":    { mark: true, ry: 0 },
+  "inicio>":       { mark: true, ry: 0 },
   metodo:          { x: 0.82, y: 0.52, h: 0.52, ry: -0.42 },  // a un lado de las disciplinas, como la piedra de daiki
   andy:            { x: 0.92, y: 0.15, h: 0.17, ry: -0.3 },   // chiquito en la esquina mientras se lee la frase y corre la galería
   andyGal:         { x: 0.92, y: -0.3, h: 0.17, ry: -0.3 },   // se esconde arriba mientras corren las fotos
@@ -34,10 +35,10 @@ const WIDE = {
 };
 // En celular no hay un costado libre: el logo vive en la portada y al bajar se va hacia abajo
 const NARROW = {
-  inicio:          { x: 0.50, y: -0.40, h: 0.40, ry: 0 },
-  "inicio@.36":    { x: 0.50, y: -0.40, h: 0.40, ry: 0 },
-  "inicio@.62":    { x: 0.50, y: 0.50, h: 0.40, ry: 0 },
-  "inicio>":       { x: 0.50, y: 0.50, h: 0.40, ry: 0 },
+  inicio:          { x: 0.50, y: -0.45, h: 0.40, ry: 0, above: true },
+  "inicio@.1":     { x: 0.50, y: -0.45, h: 0.40, ry: 0, above: true },
+  "inicio@.42":    { mark: true, ry: 0 },
+  "inicio>":       { mark: true, ry: 0 },
   metodo:          { x: 0.62, y: 1.45, h: 0.30, ry: 0 },
   clases:          { x: 0.62, y: 1.45, h: 0.30, ry: 0 },   // sigue escondido sobre las fotos de Andy
   planes:          { x: 0.82, y: 0.17, h: 0.14, ry: -0.3 },
@@ -84,6 +85,19 @@ let vw = 0, vh = 0, anchors = [], ready = false, shown = false;
 const cur = { x: 0.5, y: -0.4, h: 0.5, ry: 0, rx: 0 };
 let lastY = window.scrollY, vel = 0, t0 = performance.now();
 
+const INTRO_MARK = { h: { W: 1920, H: 1080, x: 674, y: 150, w: 561, h: 775 }, v: { W: 1080, H: 1920, x: 150, y: 430, w: 765, h: 1053 } };
+function markPose() {
+  const cw = document.documentElement.clientWidth || vw;
+  const im = INTRO_MARK[matchMedia("(max-aspect-ratio: 1/1)").matches ? "v" : "h"];
+  const s = Math.max(cw / im.W, vh / im.H), ox = (cw - im.W * s) / 2, oy = (vh - im.H * s) / 2;
+  const h = im.h * s / vh;
+  return { x: (ox + (im.x + im.w / 2) * s) / vw, y: (oy + (im.y + im.h / 2) * s) / vh, h };
+}
+function resolve(pose) {
+  if (pose.mark) return { ...markPose(), ry: pose.ry };
+  if (pose.above) { const m = markPose(); return { x: m.x, y: -0.6, h: m.h, ry: pose.ry }; }
+  return pose;
+}
 function layout() {
   vw = window.innerWidth; vh = window.innerHeight;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -101,8 +115,15 @@ function layout() {
     // la pose queda completa cuando la sección llega al 12 % de la pantalla
     const y = frac !== null ? r.top + sy + frac * Math.max(0, r.height - vh)
       : end ? r.bottom + sy - vh : (id === "inicio" ? 0 : r.top + sy - vh * 0.12);
-    return { y: Math.min(maxY, Math.max(0, y)), pose: poses[key] };
+    return { y: Math.min(maxY, Math.max(0, y)), pose: resolve(poses[key]) };
   }).filter(Boolean).sort((a, b) => a.y - b.y);
+  // solo da una vuelta cuando de verdad cambia de lugar (en los tramos quietos se queda quieto)
+  let k = 0;
+  anchors.forEach((a, i) => {
+    const b = anchors[i - 1];
+    if (b && (a.pose.x !== b.pose.x || a.pose.y !== b.pose.y || a.pose.h !== b.pose.h)) k++;
+    a.k = k;
+  });
 }
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -115,12 +136,12 @@ function target(sy) {
   let i = 0;
   while (i < anchors.length - 1 && sy >= anchors[i + 1].y) i++;
   const a = anchors[i], b = anchors[i + 1];
-  if (!b) return { ...a.pose, turns: i };
+  if (!b) return { ...a.pose, turns: a.k };
   const raw = clamp((sy - a.y) / Math.max(1, b.y - a.y));
   const t = smooth(clamp((raw - 0.12) / 0.76));
   return {
     x: lerp(a.pose.x, b.pose.x, t), y: lerp(a.pose.y, b.pose.y, t), h: lerp(a.pose.h, b.pose.h, t),
-    ry: lerp(a.pose.ry, b.pose.ry, t), turns: i + t,
+    ry: lerp(a.pose.ry, b.pose.ry, t), turns: lerp(a.k, b.k, t),
   };
 }
 
@@ -152,13 +173,22 @@ function frame(now) {
   renderer.render(scene, camera);
 }
 
+// Matcap hecho a mano: blanco al centro (color tal cual), gris suave hacia el borde (volumen), sin brillos
+const MATCAP = (() => {
+  const c = document.createElement("canvas"); c.width = c.height = 256;
+  const g = c.getContext("2d"), r = g.createRadialGradient(116, 100, 0, 128, 128, 132);
+  r.addColorStop(0, "#ffffff"); r.addColorStop(0.5, "#fcfcfc"); r.addColorStop(0.78, "#e2e2e2"); r.addColorStop(1, "#a9a9a9");
+  g.fillStyle = r; g.fillRect(0, 0, 256, 256);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+})();
 function tint(root) {
   root.traverse((o) => {
     if (!o.isMesh) return;
     const m = o.material;
     const isInk = /grafito/i.test(m.name || "") || /grafito/i.test(o.name || "");
-    // mate: material solo difuso (Lambert), sin reflejos del entorno ni brillo especular
-    o.material = new THREE.MeshLambertMaterial({ color: new THREE.Color(isInk ? INK : MAUVE), name: m.name });
+    // mate y con el color EXACTO del logo: el frente se ve tal cual (#2d2d2e / #af909f) y solo los bordes se sombrean
+    o.material = new THREE.MeshMatcapMaterial({ color: new THREE.Color(isInk ? INK : MAUVE), matcap: MATCAP, name: m.name });
+    o.material.toneMapped = false;
     m.dispose();
   });
 }

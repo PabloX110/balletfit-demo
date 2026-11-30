@@ -326,7 +326,7 @@
   document.documentElement.classList.toggle("smooth", SM.on);
 
   /* ---------- Portada: logo transparente con videos (como podium) → logo 3D con letras (como daiki) ---------- */
-  var heroEl = $("#inicio"), heroPin = $("#heroPin"), media = $("#heroMedia"), glass = $("#heroGlass"), heroMark = $("#heroMark"), marq = $("#heroMarq");
+  var heroEl = $("#inicio"), heroPin = $("#heroPin"), media = $("#heroMedia"), glass = $("#heroGlass"), rim = $("#heroRim"), heroMark = $("#heroMark"), marq = $("#heroMarq");
   var tiles = $$("#heroMedia .tile");
   // Dónde queda el logo en el último cuadro de la intro (en píxeles del video) para que empate exacto
   var INTRO_MARK = { h: { W: 1920, H: 1080, x: 674, y: 150, w: 561, h: 775 }, v: { W: 1080, H: 1920, x: 150, y: 430, w: 765, h: 1053 } };
@@ -335,6 +335,7 @@
     b1: [.40, .08, .27, .38], a2: [.04, .31, .30, .2], c2: [.56, .5, .36, .15],
     a1: [.33, .63, .2, .3], b2: [.12, .5, .16, .12], c1: [.62, .0, .17, .12]
   };
+  var FALL = [0.05, 0, 0.09, 0.03, 0.12, 0.07]; // orden en que se sueltan los recuadros
   var PAD = { x: 10 / 277.2, y: 10 / 396.7 }; // la máscara de borde suave tiene 10 unidades de margen
   var HP = { m: null, len: 1, vw: 0, vh: 0 };
   var clamp01 = function (v) { return Math.min(1, Math.max(0, v)); };
@@ -349,10 +350,6 @@
     HP.vw = vw; HP.vh = vh;
     heroMark.style.cssText = "left:" + HP.m.x + "px;top:" + HP.m.y + "px;width:" + HP.m.w + "px;height:" + HP.m.h + "px";
     HP.len = Math.max(1, heroEl.offsetHeight - heroPin.offsetHeight);
-    tiles.forEach(function (el) {
-      var c = INSIDE[el.getAttribute("data-tile")], mid = c[1] + c[3] / 2;
-      el.style.transitionDelay = (0.25 + (1 - mid) * 0.75).toFixed(2) + "s";
-    });
     if (marq) marq.style.animationDuration = Math.max(18, marq.scrollWidth / 2 / 95).toFixed(1) + "s";
     heroPaint();
   }
@@ -360,27 +357,37 @@
     if (!HP.m) return;
     var m = HP.m;
     var p = reduce ? 0 : clamp01(window.scrollY / HP.len);
-    // 1) al bajar, la ventana se acerca (crece desde su centro) y todo lo de adentro se va
-    var z = ease(clamp01((p - 0.04) / 0.36)), k = 1 + z * 2.6;
+    // 1) misma escena: el logo transparente se queda quieto; los videos se sueltan del logo y caen
+    var k = 1;
     var cx = m.x + m.w * 0.5, cy = m.y + m.h * 0.5;
     var R = function (x, y, w, h) { return [cx + (x - cx) * k, cy + (y - cy) * k, w * k, h * k]; };
     var r = R(m.x - PAD.x * m.w, m.y - PAD.y * m.h, m.w * (1 + 2 * PAD.x), m.h * (1 + 2 * PAD.y));
-    media.style.webkitMaskPosition = media.style.maskPosition = r[0].toFixed(1) + "px " + r[1].toFixed(1) + "px";
-    media.style.webkitMaskSize = media.style.maskSize = r[2].toFixed(1) + "px " + r[3].toFixed(1) + "px";
+    media.style.webkitMaskPosition = media.style.maskPosition = r[0].toFixed(1) + "px " + r[1].toFixed(1) + "px, 0 0";
+    media.style.webkitMaskSize = media.style.maskSize = r[2].toFixed(1) + "px " + r[3].toFixed(1) + "px, 100% 100%";
     var g = R(m.x, m.y, m.w, m.h);
     glass.style.cssText = "left:" + g[0].toFixed(1) + "px;top:" + g[1].toFixed(1) + "px;width:" + g[2].toFixed(1) + "px;height:" + g[3].toFixed(1) + "px";
-    var gone = ease(clamp01((p - 0.2) / 0.22));
-    media.style.opacity = (1 - gone).toFixed(3);
-    media.style.visibility = gone >= 1 ? "hidden" : "";
-    tiles.forEach(function (el) {
+    if (rim) rim.style.cssText = glass.style.cssText;
+    // el vidrio se apaga mientras el logo 3D baja desde arriba a ocupar su mismo lugar
+    var fade = ease(clamp01((p - 0.06) / 0.3));
+    glass.style.opacity = (1 - fade).toFixed(3);
+    if (rim) rim.style.opacity = (1 - fade).toFixed(3);
+    // los recuadros salen de la silueta (se ven completos) y caen hacia abajo, uno tras otro
+    media.style.setProperty("--open", ease(clamp01((p - 0.02) / 0.08)).toFixed(3));
+    var allDown = true;
+    tiles.forEach(function (el, i) {
       var c = INSIDE[el.getAttribute("data-tile")];
       var t = R(m.x + c[0] * m.w, m.y + c[1] * m.h, c[2] * m.w, c[3] * m.h);
       el.style.left = t[0].toFixed(1) + "px"; el.style.top = t[1].toFixed(1) + "px";
       el.style.width = t[2].toFixed(1) + "px"; el.style.height = t[3].toFixed(1) + "px";
+      var f = clamp01((p - 0.04 - FALL[i % FALL.length]) / 0.24);
+      if (f < 1) allDown = false;
+      var dy = Math.pow(f, 2.1) * (HP.vh - t[1] + 40), rot = f * f * (i % 2 ? 7 : -6);
+      el.style.transform = f > 0 ? "translate3d(0," + dy.toFixed(1) + "px,0) rotate(" + rot.toFixed(2) + "deg)" : "";
     });
+    media.style.visibility = allDown && fade >= 1 ? "hidden" : "";
     // 2) ya sin imágenes, entran las letras gigantes detrás del logo 3D
     if (marq) {
-      var w = ease(clamp01((p - 0.36) / 0.18));
+      var w = ease(clamp01((p - 0.4) / 0.16));
       marq.parentNode.style.opacity = w.toFixed(3);
       marq.parentNode.style.transform = "translate3d(0," + ((1 - w) * 40).toFixed(1) + "px,0)";
     }
