@@ -12,7 +12,7 @@
   --ease: cubic-bezier(.23, 1, .32, 1);
   --ease-in-out: cubic-bezier(.77, 0, .175, 1);
   --ease-drawer: cubic-bezier(.32, .72, 0, 1);
-  --serif: "Cormorant Garamond", Georgia, serif;
+  --serif: "Quicksand", "Outfit", system-ui, sans-serif;
   --sans: "Outfit", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
@@ -956,3 +956,7 @@ body.is-open .hero__pin { animation: breathe 1.4s cubic-bezier(.77, 0, .175, 1) 
   .tile { clip-path: none; }
   body.is-open .hero__pin { animation: none; }
 }
+
+/* ---------- Tipografías: Quicksand (la del logo) en títulos y Outfit en el texto; solo estas dos ---------- */
+h1, h2 { font-weight: 700; letter-spacing: -.025em; }
+h1, h2, h3, .plan__price, .step__n { font-variant-ligatures: no-common-ligatures; }
