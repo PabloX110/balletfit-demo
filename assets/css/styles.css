@@ -1208,3 +1208,6 @@ body.is-open.has-3d .hero__mark { opacity: 0; transition: opacity 1s cubic-bezie
 /* el muñeco plano se vuelve 3D en un instante (si el cruce dura mucho se ven dos muñecos) */
 .logo3d { transition: opacity .4s ease; }
 body.is-open.has-3d .hero__mark { transition: opacity .4s ease .04s; }
+/* foto vertical alta en la galería (Andy frente al mural) */
+.gal__ph--tall { aspect-ratio: 515 / 888; }
+.andy-more__ph img { object-position: 50% 30%; }
