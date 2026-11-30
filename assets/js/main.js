@@ -11,10 +11,8 @@
 
     classes: [
       { id: "grupal", name: "Clase grupal", level: "Todos los niveles", when: "Martes y jueves a las 10:00",
-        video: "assets/video/estiramiento", alt: "Andy estirando en el estudio",
         text: "Barra, centro y tonificación con música." },
       { id: "privada", name: "Clase privada", level: "Uno a uno", when: "Con cita, Q450",
-        video: "assets/video/piso", alt: "Andy haciendo ejercicios de piso",
         text: "Solo para ti, a tu ritmo." }
     ],
 

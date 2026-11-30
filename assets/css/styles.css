@@ -761,3 +761,20 @@ body[data-tone="ink"] .wa-float { background: #fff; box-shadow: 0 10px 24px rgba
 body[data-tone="ink"] .wa-float svg { fill: var(--ink); }
 .wa-float { transition: transform .2s var(--ease), background-color .3s ease; }
 .wa-float svg { transition: fill .3s ease; }
+
+/* ---------- Videos de Andy junto a su biografía (las clases van sin video) ---------- */
+.coach { grid-template-columns: auto 1fr; }
+.coach__media { display: flex; align-items: flex-end; gap: 18px; }
+.coach__media .coach__photo { width: 300px; }
+.coach__photo--b { border-radius: var(--radius); }
+.coach__media .coach__photo--b { width: 200px; aspect-ratio: 3 / 4; }
+html.hmode .coach__media { flex: none; gap: 22px; }
+html.hmode .coach__media .coach__photo { width: auto; }
+html.hmode .coach__media .coach__photo--b { height: min(44vh, 400px); }
+html.hmode .class-card { width: min(420px, 30vw); padding: 28px 0 0; border-top: 1px solid var(--accent); }
+@media (max-width: 860px) {
+  .coach { grid-template-columns: 1fr; }
+  .coach__media { max-width: 440px; }
+  .coach__media .coach__photo { width: 58%; max-width: none; }
+  .coach__media .coach__photo--b { width: 38%; }
+}

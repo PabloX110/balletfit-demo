@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Outfit:wght@300..800&display=swap" rel="stylesheet">
   <script>(function (d) { function m(q) { return matchMedia(q).matches; } if (m("(min-width: 1024px) and (min-height: 620px) and (hover: hover) and (pointer: fine)")) d.classList.add("hmode"); else if (m("(hover: none) and (pointer: coarse)")) d.classList.add("smode"); })(document.documentElement);</script>
-  <link rel="stylesheet" href="assets/css/styles.css?v=34">
+  <link rel="stylesheet" href="assets/css/styles.css?v=35">
 </head>
 <body class="is-intro">
 
@@ -98,8 +98,13 @@
       </div>
 
       <div class="coach reveal">
-        <div class="coach__photo" data-grow>
-          <video class="clip" src="assets/video/barra.mp4" poster="assets/video/barra.jpg" muted loop playsinline preload="none" aria-label="Andy Cáceres en la barra del estudio"></video>
+        <div class="coach__media">
+          <div class="coach__photo" data-grow>
+            <video class="clip" src="assets/video/barra.mp4" poster="assets/video/barra.jpg" muted loop playsinline preload="none" aria-label="Andy Cáceres en la barra del estudio"></video>
+          </div>
+          <div class="coach__photo coach__photo--b" data-grow>
+            <video class="clip" src="assets/video/piso.mp4" poster="assets/video/piso.jpg" muted loop playsinline preload="none" aria-label="Andy Cáceres haciendo ejercicios de piso"></video>
+          </div>
         </div>
         <div class="coach__copy">
           <h3>Andy Cáceres</h3>
@@ -262,6 +267,6 @@
     </form>
   </dialog>
 
-  <script src="assets/js/main.js?v=25" defer></script>
+  <script src="assets/js/main.js?v=26" defer></script>
 </body>
 </html>
