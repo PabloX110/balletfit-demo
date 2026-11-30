@@ -56,6 +56,7 @@
     introDone = true;
     try { sessionStorage.setItem("bf_intro", "1"); } catch (e) {}
     document.body.classList.remove("is-intro");
+    document.body.classList.add("is-open");
     var v = $("#introVideo");
     function gone() {
       intro.classList.add("is-gone");
@@ -66,10 +67,10 @@
     intro.classList.add("is-leaving");
     if (keepAudio && v && !v.paused) {
       v.addEventListener("ended", gone);
-      setTimeout(gone, 2500);
+      setTimeout(gone, 3200);
     } else {
       if (v) v.pause();
-      setTimeout(gone, 750);
+      setTimeout(gone, 400);
     }
     setTimeout(kickReveal, 350);
   }
@@ -79,13 +80,13 @@
     var iv = $("#introVideo");
     var base = "assets/video/intro_" + (window.matchMedia("(max-aspect-ratio: 1/1)").matches ? "v" : "h");
     var started = false;
-    iv.poster = base + ".jpg?v=4";
-    iv.src = base + ".mp4?v=4";
+    iv.poster = base + ".jpg?v=5";
+    iv.src = base + ".mp4?v=5";
     iv.addEventListener("playing", function () { started = true; });
     iv.addEventListener("error", function () { endIntro(false); });
-    // La imagen dura 9 s y termina en el logo; se deja leer un momento y se abre la página
-    // mientras el último acorde sigue sonando
-    var END = 9.0, HOLD = 0.8;
+    // La imagen dura 2 s y termina en el logo quieto, en el mismo lugar donde la portada lo tiene:
+    // se abre la página justo ahí mientras el último acorde sigue sonando
+    var END = 1.96, HOLD = 0;
     function watch() {
       if (introDone) return;
       if (iv.currentTime >= END + HOLD || iv.ended) { endIntro(false, true); return; }
@@ -142,8 +143,7 @@
     }).then(paintSound, function () { endIntro(false); });
     // Con conexión lenta no se hace esperar: si no arranca en 4 s, abre la página
     setTimeout(function () { if (!started) endIntro(false); }, 4000);
-    setTimeout(function () { endIntro(false); }, 15000);
-    $("#introSkip").addEventListener("click", function (e) { e.stopPropagation(); endIntro(false); });
+    setTimeout(function () { endIntro(false); }, 9000);
   }
 
   /* ---------- Scroll horizontal por capítulos (solo computadora) ---------- */
@@ -325,16 +325,76 @@
   }, { passive: true });
   document.documentElement.classList.toggle("smooth", SM.on);
 
-  /* ---------- Título gigante del inicio (se corre de lado al bajar) y Planes de lado ---------- */
-  var heroEl = $("#inicio"), heroLine = $("#heroLine"), hs = $("#planes"), hsTrack = $("#plansTrack");
-  var HS = { dist: 0, top: 0, lineDist: 0, heroH: 0, raf: 0 };
+  /* ---------- Portada: el logo es una ventana con los videos; al bajar se ordena ---------- */
+  var heroEl = $("#inicio"), heroPin = $("#heroPin"), media = $("#heroMedia"), heroMark = $("#heroMark"), marq = $("#heroMarq");
+  var tiles = $$("#heroMedia .tile"), foot = $(".hero__foot");
+  // Dónde queda el logo en el último cuadro de la intro (fracción del video) para que empate exacto
+  var INTRO_MARK = { h: { W: 1920, H: 1080, x: 674, y: 150, w: 561, h: 775 }, v: { W: 1080, H: 1920, x: 150, y: 430, w: 765, h: 1053 } };
+  // Collage dentro del logo (fracción del recuadro del logo) y lugar final (fracción de la pantalla)
+  var COLLAGE = {
+    a1: [0, 0, .36, .42], a2: [0, .42, .36, .58],
+    b1: [.36, 0, .30, .55], b2: [.36, .55, .30, .45],
+    c1: [.66, 0, .34, .5], c2: [.66, .5, .34, .5]
+  };
+  var ORDER_WIDE = {
+    b1: [.05, .17, .14, .42], a1: [.21, .31, .10, .21], a2: [.11, .63, .18, .27],
+    c1: [.69, .15, .12, .23], c2: [.82, .22, .13, .41], b2: [.70, .57, .18, .31]
+  };
+  var ORDER_NARROW = {
+    b1: [.05, .10, .38, .27], a1: [.47, .10, .22, .15], c1: [.73, .10, .22, .21],
+    a2: [.05, .67, .30, .23], b2: [.39, .73, .24, .17], c2: [.67, .63, .28, .27]
+  };
+  var HP = { m: null, raf: 0, len: 0, vw: 0, vh: 0 };
+  var clamp01 = function (v) { return Math.min(1, Math.max(0, v)); };
+  var ease = function (t) { return t * t * t * (t * (t * 6 - 15) + 10); };
+  var mix = function (a, b, t) { return a + (b - a) * t; };
+  function heroLayout() {
+    if (!heroPin) return;
+    var vw = heroPin.clientWidth, vh = window.innerHeight;
+    var portrait = window.matchMedia("(max-aspect-ratio: 1/1)").matches, im = INTRO_MARK[portrait ? "v" : "h"];
+    // el video de la intro llena la pantalla recortando (cover): mismo cálculo aquí
+    var s = Math.max(vw / im.W, vh / im.H), ox = (vw - im.W * s) / 2, oy = (vh - im.H * s) / 2;
+    HP.m = { x: ox + im.x * s, y: oy + im.y * s, w: im.w * s, h: im.h * s };
+    HP.vw = vw; HP.vh = vh; HP.wide = vw >= 1024;
+    heroMark.style.cssText = "left:" + HP.m.x + "px;top:" + HP.m.y + "px;width:" + HP.m.w + "px;height:" + HP.m.h + "px";
+    HP.len = Math.max(1, heroEl.offsetHeight - heroPin.offsetHeight);
+    if (marq) marq.style.animationDuration = Math.max(18, marq.scrollWidth / 2 / 95).toFixed(1) + "s";
+    heroPaint();
+  }
+  function heroPaint() {
+    HP.raf = 0;
+    if (!HP.m) return;
+    var m = HP.m, vw = HP.vw, vh = HP.vh;
+    var p = reduce ? 0 : clamp01(window.scrollY / HP.len);
+    // 1) la ventana se abre: el logo crece desde su centro y el collage aparece completo
+    var a = ease(clamp01((p - 0.04) / 0.3));
+    var k = 1 + a * 2.4, cx = m.x + m.w * 0.5, cy = m.y + m.h * 0.52;
+    var mw = m.w * k, mh = m.h * k, mx = cx - mw * 0.5, my = cy - mh * 0.52;
+    if (a >= 0.999) media.style.webkitMaskImage = media.style.maskImage = "none";
+    else {
+      media.style.webkitMaskImage = media.style.maskImage = "";
+      var pos = mx.toFixed(1) + "px " + my.toFixed(1) + "px, 0 0", size = mw.toFixed(1) + "px " + mh.toFixed(1) + "px, 100% 100%";
+      media.style.webkitMaskPosition = media.style.maskPosition = pos;
+      media.style.webkitMaskSize = media.style.maskSize = size;
+      media.style.setProperty("--open", a.toFixed(3));
+    }
+    if (foot) { foot.style.opacity = (1 - clamp01(p / 0.12)).toFixed(3); foot.style.visibility = p > 0.12 ? "hidden" : ""; }
+    // 2) cada video y foto se va a su lugar, uno tras otro
+    var order = HP.wide ? ORDER_WIDE : ORDER_NARROW;
+    tiles.forEach(function (el, i) {
+      var key = el.getAttribute("data-tile"), c = COLLAGE[key], o = order[key];
+      var t = ease(clamp01((p - 0.34 - i * 0.035) / 0.36));
+      var x = mix(m.x + c[0] * m.w, o[0] * vw, t), y = mix(m.y + c[1] * m.h, o[1] * vh, t);
+      var w = mix(c[2] * m.w, o[2] * vw, t), h = mix(c[3] * m.h, o[3] * vh, t);
+      // los recuadros oscuros forman el cuerpo del logo; al acomodarse pasan a malva (esperan foto)
+      var bg = el.classList.contains("tile--ink") ? ";background-color:color-mix(in srgb, #af909f " + (t * 100).toFixed(1) + "%, #2d2d2e)" : "";
+      el.style.cssText = "left:" + x.toFixed(1) + "px;top:" + y.toFixed(1) + "px;width:" + w.toFixed(1) + "px;height:" + h.toFixed(1) + "px;border-radius:" + (t * 14).toFixed(1) + "px" + bg;
+    });
+  }
+  var HS = { dist: 0, top: 0, raf: 0 }, hs = $("#planes"), hsTrack = $("#plansTrack");
   function hsLayout() {
     var vw = window.innerWidth, vh = window.innerHeight;
-    if (heroLine) {
-      var pad = parseFloat(getComputedStyle(heroLine).paddingLeft) || 0;
-      HS.lineDist = Math.max(0, heroLine.offsetWidth + pad - vw);
-      HS.heroH = heroEl.offsetHeight + vh * 0.5;
-    }
+    heroLayout();
     if (hs && hsTrack) {
       hs.style.height = "";
       HS.dist = Math.max(0, hsTrack.offsetWidth - vw);
@@ -346,10 +406,7 @@
   function hsPaint() {
     HS.raf = 0;
     var y = window.scrollY;
-    if (heroLine) {
-      var p = Math.min(1, Math.max(0, y / HS.heroH));
-      heroLine.style.transform = "translate3d(" + (-p * HS.lineDist).toFixed(1) + "px,0,0)";
-    }
+    heroPaint();
     if (hsTrack) {
       var q = HS.dist ? Math.min(1, Math.max(0, (y - HS.top) / HS.dist)) : 0;
       hsTrack.style.transform = "translate3d(" + (-q * HS.dist).toFixed(1) + "px,0,0)";
@@ -398,7 +455,10 @@
 
   /* ---------- Header y menú ---------- */
   var top = $("#top"), nav = $("#nav"), menuBtn = $("#menuBtn");
-  window.addEventListener("scroll", function () { top.classList.toggle("is-scrolled", window.scrollY > 10); }, { passive: true });
+  window.addEventListener("scroll", function () {
+    top.classList.toggle("is-scrolled", window.scrollY > 10);
+    top.classList.toggle("is-past", !!heroEl && window.scrollY > heroEl.offsetHeight - window.innerHeight * 0.9);
+  }, { passive: true });
   menuBtn.addEventListener("click", function () {
     var open = nav.classList.toggle("is-open");
     menuBtn.setAttribute("aria-expanded", String(open));

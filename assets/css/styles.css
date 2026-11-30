@@ -54,7 +54,6 @@ p { margin: 0; }
 /* ---------- Intro ---------- */
 .intro { position: fixed; inset: 0; z-index: 90; overflow: hidden; background: #fff; }
 .intro__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.intro__skip { position: absolute; right: 22px; bottom: 22px; border: 0; background: rgba(255, 255, 255, .7); color: var(--ink); font: 700 .85rem var(--sans); padding: 8px 16px; border-radius: 999px; cursor: pointer; backdrop-filter: blur(6px); }
 .intro__sound { position: absolute; left: 22px; bottom: 22px; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 999px; background: rgba(255, 255, 255, .7); color: var(--ink); cursor: pointer; backdrop-filter: blur(6px); transition: transform .16s var(--ease); }
 .intro__sound svg { width: 20px; height: 20px; }
 .intro__sound .off, .intro__sound.is-muted .on { display: none; }
@@ -832,3 +831,85 @@ html.hmode .foot__cta { margin-bottom: clamp(36px, 7vh, 72px); }
 .hero .hero__title { justify-content: flex-start; }
 .hero__foot { justify-content: flex-start; align-items: center; gap: clamp(20px, 3vw, 40px); }
 @media (max-width: 640px) { .hero__foot { align-items: flex-start; gap: 18px; } }
+
+/* =====================================================================
+   Portada como ventana: el logo de la intro se queda en su lugar y adentro
+   corren los videos de Andy; al bajar, la ventana se abre y todo se acomoda
+   ===================================================================== */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.intro.is-leaving { animation: none; opacity: 0; transition: none; }
+
+.hero, html.hmode .hero { display: block; position: relative; height: 290vh; min-height: 0; padding: 0; overflow: visible; }
+.hero__pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.hero .hero__title { position: absolute; inset: 0; display: flex; align-items: center; margin: 0; font-size: clamp(5.5rem, 13vw, 15rem); font-weight: 700; line-height: 1; letter-spacing: -.035em; white-space: nowrap; pointer-events: none; }
+.marq { display: block; width: 100%; overflow: hidden; padding-block: .08em; }
+.marq__run { display: flex; width: max-content; animation: marq 40s linear infinite; will-change: transform; }
+.marq__run > span { padding-right: .55em; }
+@keyframes marq { to { transform: translate3d(-50%, 0, 0); } }
+
+.hero__media { position: absolute; inset: 0; contain: strict; --open: 0;
+  -webkit-mask-image: url("../img/mark_fill.svg"), linear-gradient(rgba(0, 0, 0, var(--open)), rgba(0, 0, 0, var(--open)));
+          mask-image: url("../img/mark_fill.svg"), linear-gradient(rgba(0, 0, 0, var(--open)), rgba(0, 0, 0, var(--open)));
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+.tile { position: absolute; overflow: hidden; background: var(--mauve); }
+.tile--ink { background: var(--ink); }
+.tile .clip, .tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hero__mark { position: absolute; z-index: 1; max-width: none; transform: none; animation: none; filter: none; pointer-events: none; transition: opacity .9s ease .15s; }
+body.is-open .hero__mark { opacity: 0; }
+
+.hero__foot { position: absolute; z-index: 2; left: 0; right: 0; bottom: clamp(24px, 5vh, 48px); display: flex; align-items: center; gap: clamp(20px, 3vw, 40px); padding: 0 clamp(18px, 4vw, 48px); }
+.hero__foot .lead { margin: 0; max-width: 22em; }
+
+/* Lo que no está en el último cuadro de la intro entra después, suave */
+.hero .hero__title, .hero__foot, .top { transition: opacity .8s ease .25s; }
+body:not(.is-open) .hero .hero__title, body:not(.is-open) .hero__foot, body:not(.is-open) .top { opacity: 0; }
+
+@media (max-width: 640px) {
+  .hero, html.hmode .hero { height: 240vh; }
+  .hero .hero__title { font-size: 30vw; }
+  .hero__foot { flex-direction: column; align-items: flex-start; gap: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero, html.hmode .hero { height: 100svh; }
+  .marq__run { animation: none; }
+}
+
+/* ---------- Encabezado: logo a la izquierda y menú de vidrio a la derecha ---------- */
+html { scroll-padding-top: 84px; }
+.top, .top.is-scrolled { position: fixed; left: 0; right: 0; top: 0; background: transparent; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; padding: 14px clamp(14px, 3vw, 36px); }
+.glass { position: relative; isolation: isolate; border-radius: 999px; }
+.glass::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+  background: rgba(255, 255, 255, .3);
+  -webkit-backdrop-filter: blur(18px) saturate(170%); backdrop-filter: blur(18px) saturate(170%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), inset 0 -1px 0 rgba(255, 255, 255, .3), inset 0 0 0 1px rgba(255, 255, 255, .45),
+              0 10px 30px rgba(45, 45, 46, .10), 0 1px 3px rgba(45, 45, 46, .08); }
+.top__glass { margin-left: auto; display: flex; align-items: center; gap: 4px; padding: 5px; }
+.top__glass .top__nav { margin: 0; gap: 2px; }
+.top__glass .top__nav a { padding: 8px 14px; border-radius: 999px; color: var(--ink); font-size: .9rem; transition: background-color .25s ease, box-shadow .25s ease; }
+.top__glass .top__nav a::after { display: none; }
+.top__glass .top__nav a.is-active { background: rgba(255, 255, 255, .85); box-shadow: 0 1px 2px rgba(45, 45, 46, .10), inset 0 1px 0 #fff; }
+.top__actions { gap: 4px; margin: 0; }
+.top__link { border: 0; background: transparent; padding: 8px 14px; border-radius: 999px; font: 700 .9rem var(--sans); color: var(--ink); cursor: pointer; transition: background-color .25s ease, transform .16s var(--ease); }
+.top__link:active { transform: scale(.97); }
+.top__glass .btn--sm { padding: 8px 16px; }
+@media (hover: hover) and (pointer: fine) {
+  .top__glass .top__nav a:hover, .top__link:hover { background: rgba(255, 255, 255, .6); }
+}
+@media (max-width: 1080px) {
+  .top__actions { margin-left: 0; }
+  .top__glass .top__nav { position: fixed; inset: 76px 12px auto 12px; padding: 8px; border-radius: 24px; border: 0;
+    background: rgba(255, 255, 255, .78); -webkit-backdrop-filter: blur(22px) saturate(170%); backdrop-filter: blur(22px) saturate(170%);
+    box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgba(255, 255, 255, .5), 0 18px 40px rgba(45, 45, 46, .14); }
+  .top__glass .top__nav a { padding: 14px 16px; border-bottom: 0; font-size: 1.05rem; }
+  .top__menu span { left: 11px; right: 11px; }
+}
+@media (max-width: 560px) {
+  .top__link { display: none; }
+}
+
+/* Pasada la portada, lo que sube por detrás del encabezado se difumina para que el logo se lea */
+.top::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: calc(100% + 18px); z-index: -1; pointer-events: none;
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent);
+  opacity: 0; transition: opacity .3s ease; }
+.top.is-past::before { opacity: 1; }

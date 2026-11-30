@@ -14,20 +14,27 @@ const INK = "#2d2d2e", MAUVE = "#af909f";
 // Pose por sección: x, y = centro del logo en fracción de la pantalla; h = alto del logo
 // en fracción del alto de la pantalla; ry = giro de reposo (radianes). y > 1 = fuera, abajo.
 const WIDE = {
-  inicio:          { x: 0.50, y: 0.47, h: 0.78, ry: 0 },
-  metodo:          { x: 0.80, y: 0.27, h: 0.36, ry: -0.42 },
-  coach:           { x: 0.84, y: 0.50, h: 0.52, ry: -0.5 },
-  clases:          { x: 0.76, y: 0.30, h: 0.36, ry: -0.36 },
+  // Portada: escondido arriba mientras el logo-ventana se abre; baja al centro cuando los videos se acomodan
+  inicio:          { x: 0.50, y: -0.45, h: 0.50, ry: 0 },
+  "inicio@.3":     { x: 0.50, y: -0.45, h: 0.50, ry: 0 },
+  "inicio@.78":    { x: 0.50, y: 0.50, h: 0.50, ry: 0 },
+  "inicio>":       { x: 0.50, y: 0.50, h: 0.50, ry: 0 },
+  metodo:          { x: 0.80, y: 0.30, h: 0.40, ry: -0.42 },
+  coach:           { x: 0.86, y: 0.50, h: 0.50, ry: -0.5 },
+  clases:          { x: 0.52, y: 0.30, h: 0.38, ry: 0.2 },    // al centro, entre el título y las clases
   planes:          { x: 0.87, y: 0.19, h: 0.2, ry: -0.3 },
-  "planes>":       { x: 0.13, y: 0.19, h: 0.2, ry: 0.3 },   // mientras Planes corre de lado, el logo lo acompaña
-  "como-funciona": { x: 0.80, y: 1.45, h: 0.36, ry: 0 },
+  "planes>":       { x: 0.13, y: 0.19, h: 0.2, ry: 0.3 },     // mientras Planes corre de lado, el logo lo acompaña
+  "como-funciona": { x: 0.82, y: 0.22, h: 0.30, ry: -0.3 },
   agendar:         { x: 0.21, y: 0.66, h: 0.36, ry: 0.36 },
   preguntas:       { x: 0.78, y: 0.52, h: 0.50, ry: -0.4 },
-  contacto:        { x: 0.80, y: 0.47, h: 0.26, ry: -0.3 },
+  contacto:        { x: 0.84, y: 0.40, h: 0.26, ry: -0.3 },
 };
 // En celular no hay un costado libre: el logo vive en la portada y al bajar se va hacia abajo
 const NARROW = {
-  inicio:          { x: 0.50, y: 0.50, h: 0.52, ry: 0 },
+  inicio:          { x: 0.50, y: -0.40, h: 0.30, ry: 0 },
+  "inicio@.3":     { x: 0.50, y: -0.40, h: 0.30, ry: 0 },
+  "inicio@.78":    { x: 0.50, y: 0.48, h: 0.30, ry: 0 },
+  "inicio>":       { x: 0.50, y: 0.48, h: 0.30, ry: 0 },
   metodo:          { x: 0.62, y: 1.45, h: 0.30, ry: 0 },
   planes:          { x: 0.82, y: 0.17, h: 0.14, ry: -0.3 },
   "planes>":       { x: 0.18, y: 0.17, h: 0.14, ry: 0.3 },
@@ -52,10 +59,10 @@ renderer.toneMappingExposure = 1.0;
 const scene = new THREE.Scene();
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-scene.environmentIntensity = 0.5;
-const key = new THREE.DirectionalLight(0xffffff, 1.0);
+scene.environmentIntensity = 0.22;
+const key = new THREE.DirectionalLight(0xffffff, 0.8);
 key.position.set(-2, 3, 4);
-scene.add(key, new THREE.AmbientLight(0xffffff, 0.2));
+scene.add(key, new THREE.AmbientLight(0xffffff, 0.6));
 
 const FOV = 28, DIST = 6;
 const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 50);
@@ -81,13 +88,15 @@ function layout() {
   const poses = vw >= 1024 ? WIDE : NARROW;
   const sy = window.scrollY, maxY = Math.max(0, document.documentElement.scrollHeight - vh);
   anchors = Object.keys(poses).map((key) => {
-    // "id>" = el final de una sección fija (cuando termina de correr de lado)
-    const end = key.endsWith(">"), id = end ? key.slice(0, -1) : key;
+    // "id>" = el final de una sección fija; "id@.5" = a media sección fija
+    const at = key.indexOf("@"), frac = at > 0 ? parseFloat(key.slice(at + 1)) : null;
+    const end = key.endsWith(">"), id = at > 0 ? key.slice(0, at) : end ? key.slice(0, -1) : key;
     const el = document.getElementById(id) || document.querySelector("." + id);
     if (!el) return null;
     const r = el.getBoundingClientRect();
     // la pose queda completa cuando la sección llega al 12 % de la pantalla
-    const y = end ? r.bottom + sy - vh : (id === "inicio" ? 0 : r.top + sy - vh * 0.12);
+    const y = frac !== null ? r.top + sy + frac * Math.max(0, r.height - vh)
+      : end ? r.bottom + sy - vh : (id === "inicio" ? 0 : r.top + sy - vh * 0.12);
     return { y: Math.min(maxY, Math.max(0, y)), pose: poses[key] };
   }).filter(Boolean).sort((a, b) => a.y - b.y);
 }
@@ -145,9 +154,9 @@ function tint(root) {
     const m = o.material;
     const isInk = /grafito/i.test(m.name || "") || /grafito/i.test(o.name || "");
     m.color = new THREE.Color(isInk ? INK : MAUVE);
-    m.roughness = isInk ? 0.42 : 0.55;
+    m.roughness = isInk ? 0.92 : 0.95;
     m.metalness = 0;
-    m.envMapIntensity = isInk ? 1.1 : 0.7;
+    m.envMapIntensity = isInk ? 0.3 : 0.25;
   });
 }
 

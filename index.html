@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Outfit:wght@300..800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/styles.css?v=41">
+  <link rel="stylesheet" href="assets/css/styles.css?v=43">
 </head>
 <body class="is-intro">
 
@@ -21,7 +21,6 @@
     <button class="intro__sound" type="button" id="introSound" aria-label="Quitar sonido" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path class="on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="off" d="M16.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
     </button>
-    <button class="intro__skip" type="button" id="introSkip" aria-label="Saltar la intro">Saltar</button>
   </div>
 
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
@@ -32,6 +31,7 @@
       <img class="top__logo top__logo--mauve" src="assets/img/logo_mauve.svg" alt="" width="150" height="44">
       <img class="top__logo top__logo--light" src="assets/img/logo_light.svg?v=2" alt="" width="150" height="44">
     </a>
+    <div class="top__glass glass">
     <nav class="top__nav" id="nav" aria-label="Principal">
       <a href="#metodo">El método</a>
       <a href="#clases">Clases</a>
@@ -41,9 +41,10 @@
       <a href="#ingresar" class="nav-login" data-open="login">Ingresar a mi cuenta</a>
     </nav>
     <div class="top__actions">
-      <button class="btn btn--ghost btn--sm" type="button" data-open="login">Ingresar</button>
+      <button class="top__link" type="button" data-open="login">Ingresar</button>
       <a class="btn btn--sm" href="#agendar">Clase de prueba</a>
       <button class="top__menu" type="button" id="menuBtn" aria-expanded="false" aria-controls="nav" aria-label="Abrir menú"><span></span><span></span></button>
+    </div>
     </div>
   </header>
 
@@ -53,10 +54,26 @@
 
     <!-- ===== Hero ===== -->
     <section class="hero" id="inicio" data-tone="light">
-      <h1 class="hero__title"><span class="hero__line" id="heroLine">Entrena con la <em>elegancia</em> del ballet.</span></h1>
-      <div class="hero__foot">
-        <p class="lead">Ballet clásico y fitness para todos. No necesitas experiencia.</p>
-        <a class="btn btn--lg" href="#agendar">Agenda tu clase de prueba</a>
+      <div class="hero__pin" id="heroPin">
+        <h1 class="hero__title">
+          <span class="sr-only">Entrena con la elegancia del ballet.</span>
+          <span class="marq" aria-hidden="true"><span class="marq__run" id="heroMarq"><span>Entrena con la <em>elegancia</em> del ballet.</span><span>Entrena con la <em>elegancia</em> del ballet.</span></span></span>
+        </h1>
+        <!-- El logo es una ventana: detrás corren los videos de Andy.
+             Los tres recuadros vacíos esperan sus fotos: dentro va <img src="assets/img/andy_1.jpg" alt="Andy Cáceres en clase"> -->
+        <div class="hero__media" id="heroMedia">
+          <div class="tile" data-tile="b1"><video class="clip" src="assets/video/barra.mp4" poster="assets/video/barra.jpg" muted loop playsinline autoplay preload="auto" aria-hidden="true"></video></div>
+          <div class="tile" data-tile="a2"><video class="clip" src="assets/video/estiramiento.mp4" poster="assets/video/estiramiento.jpg" muted loop playsinline autoplay preload="auto" aria-hidden="true"></video></div>
+          <div class="tile" data-tile="c2"><video class="clip" src="assets/video/piso.mp4" poster="assets/video/piso.jpg" muted loop playsinline autoplay preload="auto" aria-hidden="true"></video></div>
+          <div class="tile tile--slot" data-tile="a1"></div>
+          <div class="tile tile--slot tile--ink" data-tile="b2"></div>
+          <div class="tile tile--slot tile--ink" data-tile="c1"></div>
+        </div>
+        <img class="hero__mark" id="heroMark" src="assets/img/mark_fill.svg" alt="" aria-hidden="true">
+        <div class="hero__foot">
+          <p class="lead">Ballet clásico y fitness para todos. No necesitas experiencia.</p>
+          <a class="btn btn--lg" href="#agendar">Agenda tu clase de prueba</a>
+        </div>
       </div>
     </section>
 
@@ -267,7 +284,7 @@
     </form>
   </dialog>
 
-  <script src="assets/js/main.js?v=28" defer></script>
-  <script src="assets/js/logo3d.js?v=3" defer></script>
+  <script src="assets/js/main.js?v=30" defer></script>
+  <script src="assets/js/logo3d.js?v=5" defer></script>
 </body>
 </html>
