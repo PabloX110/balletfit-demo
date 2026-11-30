@@ -805,3 +805,30 @@ html.smooth { scroll-behavior: auto; }
 .foot__cta { margin-bottom: 64px; }
 html.hmode .foot__cta { margin-bottom: clamp(36px, 7vh, 72px); }
 @media (max-width: 1023px) { .hero { min-height: calc(100svh - 64px); } }
+
+/* ---------- Inicio como la referencia: título gigante detrás del logo 3D ---------- */
+.hero, html.hmode .hero { display: flex; flex-direction: column; justify-content: space-between; min-height: calc(100svh - 64px); padding: 0 0 clamp(24px, 5vh, 52px); gap: 0; overflow: hidden; }
+.hero .hero__title { flex: 1; display: flex; align-items: center; margin: 0; max-width: none; font-size: clamp(5rem, 11vw, 13rem); font-weight: 700; line-height: .9; letter-spacing: -.035em; white-space: nowrap; text-wrap: nowrap; }
+.hero__line { display: inline-block; padding-left: clamp(18px, 6vw, 96px); will-change: transform; }
+.hero__foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; padding: 0 clamp(18px, 6vw, 96px); }
+.hero__foot .lead { margin: 0; max-width: 22em; }
+@media (max-width: 640px) {
+  .hero .hero__title { font-size: 24vw; }
+  .hero__foot { flex-direction: column; align-items: flex-start; }
+}
+
+/* ---------- Planes: la sección se queda fija y se recorre de lado al bajar ---------- */
+.plans.hs { padding: 0; position: relative; }
+.hs__pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; display: flex; align-items: center; }
+.hs__track { flex: none; width: max-content; display: flex; align-items: center; gap: clamp(56px, 9vw, 160px); padding: 0 clamp(18px, 6vw, 96px); will-change: transform; }
+.hs__intro { flex: none; width: min(560px, 80vw); }
+.hs__intro h2 { font-size: clamp(3.2rem, 7vw, 7.5rem); line-height: .92; margin-bottom: 24px; }
+.hs__intro .fine { text-align: left; margin: 0; }
+.plans.hs .plan-grid { display: flex; gap: clamp(56px, 9vw, 160px); }
+.plans.hs .plan { flex: none; width: min(500px, 78vw); }
+.plans.hs .plan__price { font-size: clamp(4.4rem, 8.5vw, 8.5rem); margin-top: 8px; }
+.plans.hs .plan h3 { font-size: clamp(1.8rem, 2.4vw, 2.4rem); }
+.hero, html.hmode .hero { align-items: stretch; }
+.hero .hero__title { justify-content: flex-start; }
+.hero__foot { justify-content: flex-start; align-items: center; gap: clamp(20px, 3vw, 40px); }
+@media (max-width: 640px) { .hero__foot { align-items: flex-start; gap: 18px; } }

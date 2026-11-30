@@ -325,6 +325,43 @@
   }, { passive: true });
   document.documentElement.classList.toggle("smooth", SM.on);
 
+  /* ---------- Título gigante del inicio (se corre de lado al bajar) y Planes de lado ---------- */
+  var heroEl = $("#inicio"), heroLine = $("#heroLine"), hs = $("#planes"), hsTrack = $("#plansTrack");
+  var HS = { dist: 0, top: 0, lineDist: 0, heroH: 0, raf: 0 };
+  function hsLayout() {
+    var vw = window.innerWidth, vh = window.innerHeight;
+    if (heroLine) {
+      var pad = parseFloat(getComputedStyle(heroLine).paddingLeft) || 0;
+      HS.lineDist = Math.max(0, heroLine.offsetWidth + pad - vw);
+      HS.heroH = heroEl.offsetHeight + vh * 0.5;
+    }
+    if (hs && hsTrack) {
+      hs.style.height = "";
+      HS.dist = Math.max(0, hsTrack.offsetWidth - vw);
+      hs.style.height = (HS.dist + vh) + "px";
+      HS.top = hs.getBoundingClientRect().top + window.scrollY;
+    }
+    hsPaint();
+  }
+  function hsPaint() {
+    HS.raf = 0;
+    var y = window.scrollY;
+    if (heroLine) {
+      var p = Math.min(1, Math.max(0, y / HS.heroH));
+      heroLine.style.transform = "translate3d(" + (-p * HS.lineDist).toFixed(1) + "px,0,0)";
+    }
+    if (hsTrack) {
+      var q = HS.dist ? Math.min(1, Math.max(0, (y - HS.top) / HS.dist)) : 0;
+      hsTrack.style.transform = "translate3d(" + (-q * HS.dist).toFixed(1) + "px,0,0)";
+    }
+  }
+  window.addEventListener("scroll", function () { if (!HS.raf) HS.raf = requestAnimationFrame(hsPaint); }, { passive: true });
+  var hsT = 0;
+  window.addEventListener("resize", function () { clearTimeout(hsT); hsT = setTimeout(hsLayout, 100); });
+  window.addEventListener("load", hsLayout);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(hsLayout);
+  setTimeout(hsLayout, 0);
+
   /* ---------- Color de fondo por sección (blanco, malva o carbón) ---------- */
   // La sección que cruza el centro de la pantalla decide el color de toda la página
   var toned = $$("[data-tone]");

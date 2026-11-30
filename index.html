@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Outfit:wght@300..800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/styles.css?v=39">
+  <link rel="stylesheet" href="assets/css/styles.css?v=41">
 </head>
 <body class="is-intro">
 
@@ -53,12 +53,10 @@
 
     <!-- ===== Hero ===== -->
     <section class="hero" id="inicio" data-tone="light">
-      <div class="hero__copy reveal">
-        <h1>Entrena con la <em>elegancia</em> del ballet.</h1>
+      <h1 class="hero__title"><span class="hero__line" id="heroLine">Entrena con la <em>elegancia</em> del ballet.</span></h1>
+      <div class="hero__foot">
         <p class="lead">Ballet clásico y fitness para todos. No necesitas experiencia.</p>
-        <div class="hero__cta">
-          <a class="btn btn--lg" href="#agendar">Agenda tu clase de prueba</a>
-        </div>
+        <a class="btn btn--lg" href="#agendar">Agenda tu clase de prueba</a>
       </div>
     </section>
 
@@ -122,12 +120,16 @@
 
 
     <!-- ===== Planes ===== -->
-    <section class="section plans" id="planes" data-tone="light">
-      <div class="section__head reveal">
-        <h2>Un plan para cada ritmo</h2>
+    <section class="section plans hs" id="planes" data-tone="light">
+      <div class="hs__pin">
+        <div class="hs__track" id="plansTrack">
+          <div class="hs__intro">
+            <h2>Un plan para cada ritmo</h2>
+            <p class="fine">Por ahora se paga por WhatsApp.</p>
+          </div>
+          <div class="plan-grid" id="planGrid"></div>
+        </div>
       </div>
-      <div class="plan-grid" id="planGrid"></div>
-      <p class="fine">Por ahora se paga por WhatsApp.</p>
     </section>
 
     <!-- ===== Cómo funciona ===== -->
@@ -265,7 +267,7 @@
     </form>
   </dialog>
 
-  <script src="assets/js/main.js?v=27" defer></script>
-  <script src="assets/js/logo3d.js?v=1" defer></script>
+  <script src="assets/js/main.js?v=28" defer></script>
+  <script src="assets/js/logo3d.js?v=3" defer></script>
 </body>
 </html>

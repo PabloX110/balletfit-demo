@@ -14,21 +14,24 @@ const INK = "#2d2d2e", MAUVE = "#af909f";
 // Pose por sección: x, y = centro del logo en fracción de la pantalla; h = alto del logo
 // en fracción del alto de la pantalla; ry = giro de reposo (radianes). y > 1 = fuera, abajo.
 const WIDE = {
-  inicio:          { x: 0.72, y: 0.53, h: 0.74, ry: -0.32 },
+  inicio:          { x: 0.50, y: 0.47, h: 0.78, ry: 0 },
   metodo:          { x: 0.80, y: 0.27, h: 0.36, ry: -0.42 },
   coach:           { x: 0.84, y: 0.50, h: 0.52, ry: -0.5 },
   clases:          { x: 0.76, y: 0.30, h: 0.36, ry: -0.36 },
-  planes:          { x: 0.80, y: 1.45, h: 0.40, ry: 0 },
-  "como-funciona": { x: 0.40, y: 1.45, h: 0.40, ry: 0 },
+  planes:          { x: 0.87, y: 0.19, h: 0.2, ry: -0.3 },
+  "planes>":       { x: 0.13, y: 0.19, h: 0.2, ry: 0.3 },   // mientras Planes corre de lado, el logo lo acompaña
+  "como-funciona": { x: 0.80, y: 1.45, h: 0.36, ry: 0 },
   agendar:         { x: 0.21, y: 0.66, h: 0.36, ry: 0.36 },
   preguntas:       { x: 0.78, y: 0.52, h: 0.50, ry: -0.4 },
   contacto:        { x: 0.80, y: 0.47, h: 0.26, ry: -0.3 },
 };
 // En celular no hay un costado libre: el logo vive en la portada y al bajar se va hacia abajo
 const NARROW = {
-  inicio:   { x: 0.50, y: 0.75, h: 0.36, ry: -0.3 },
-  metodo:   { x: 0.62, y: 1.45, h: 0.30, ry: 0 },
-  contacto: { x: 0.62, y: 1.45, h: 0.30, ry: 0 },
+  inicio:          { x: 0.50, y: 0.50, h: 0.52, ry: 0 },
+  metodo:          { x: 0.62, y: 1.45, h: 0.30, ry: 0 },
+  planes:          { x: 0.82, y: 0.17, h: 0.14, ry: -0.3 },
+  "planes>":       { x: 0.18, y: 0.17, h: 0.14, ry: 0.3 },
+  "como-funciona": { x: 0.62, y: 1.45, h: 0.30, ry: 0 },
 };
 
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -77,12 +80,15 @@ function layout() {
   camera.aspect = vw / vh; camera.updateProjectionMatrix();
   const poses = vw >= 1024 ? WIDE : NARROW;
   const sy = window.scrollY, maxY = Math.max(0, document.documentElement.scrollHeight - vh);
-  anchors = Object.keys(poses).map((id) => {
+  anchors = Object.keys(poses).map((key) => {
+    // "id>" = el final de una sección fija (cuando termina de correr de lado)
+    const end = key.endsWith(">"), id = end ? key.slice(0, -1) : key;
     const el = document.getElementById(id) || document.querySelector("." + id);
     if (!el) return null;
-    const top = el.getBoundingClientRect().top + sy;
+    const r = el.getBoundingClientRect();
     // la pose queda completa cuando la sección llega al 12 % de la pantalla
-    return { y: id === "inicio" ? 0 : Math.min(maxY, Math.max(0, top - vh * 0.12)), pose: poses[id] };
+    const y = end ? r.bottom + sy - vh : (id === "inicio" ? 0 : r.top + sy - vh * 0.12);
+    return { y: Math.min(maxY, Math.max(0, y)), pose: poses[key] };
   }).filter(Boolean).sort((a, b) => a.y - b.y);
 }
 
