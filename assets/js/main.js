@@ -349,6 +349,10 @@
     HP.vw = vw; HP.vh = vh;
     heroMark.style.cssText = "left:" + HP.m.x + "px;top:" + HP.m.y + "px;width:" + HP.m.w + "px;height:" + HP.m.h + "px";
     HP.len = Math.max(1, heroEl.offsetHeight - heroPin.offsetHeight);
+    tiles.forEach(function (el) {
+      var c = INSIDE[el.getAttribute("data-tile")], mid = c[1] + c[3] / 2;
+      el.style.transitionDelay = (0.25 + (1 - mid) * 0.75).toFixed(2) + "s";
+    });
     if (marq) marq.style.animationDuration = Math.max(18, marq.scrollWidth / 2 / 95).toFixed(1) + "s";
     heroPaint();
   }
@@ -381,10 +385,59 @@
       marq.parentNode.style.transform = "translate3d(0," + ((1 - w) * 40).toFixed(1) + "px,0)";
     }
   }
+  /* ---------- Disciplinas (como daikifujita.com): la fila activa se oscurece ---------- */
+  var discRows = $$(".disc__row"), discHover = null;
+  function discSet(row) { discRows.forEach(function (r) { r.classList.toggle("is-on", r === row); }); }
+  function discPaint() {
+    if (discHover || !discRows.length) return;
+    var mid = window.innerHeight * 0.5, best = discRows[0], bd = 1e9;
+    discRows.forEach(function (r) { var b = r.getBoundingClientRect(), d = Math.abs(b.top + b.height / 2 - mid); if (d < bd) { bd = d; best = r; } });
+    if (!best.classList.contains("is-on")) discSet(best);
+  }
+  discRows.forEach(function (r) {
+    r.addEventListener("mouseenter", function () { discHover = r; discSet(r); });
+    r.addEventListener("mouseleave", function () { discHover = null; discPaint(); });
+    r.addEventListener("focus", function () { discHover = r; discSet(r); });
+    r.addEventListener("blur", function () { discHover = null; });
+  });
+
+  /* ---------- Conoce a Andy: frase que se llena al bajar, galería de lado y biografía completa ---------- */
+  var sayEl = $(".andy__big"), sayW = $$(".andy__big .w");
+  function sayPaint() {
+    if (!sayEl || !sayW.length) return;
+    var r = sayEl.getBoundingClientRect(), vh = window.innerHeight;
+    var p = reduce ? 1 : Math.min(1, Math.max(0, (vh * 0.82 - r.top) / (r.height + vh * 0.32)));
+    var n = Math.round(p * sayW.length);
+    sayW.forEach(function (w, i) { w.classList.toggle("is-on", i < n); });
+  }
+  var AG = { el: $("#andyGal"), tr: $("#andyTrack"), dist: 0, top: 0, its: [] };
+  function agLayout() {
+    if (!AG.el || !AG.tr) return;
+    AG.el.style.height = "";
+    AG.dist = Math.max(0, AG.tr.offsetWidth - window.innerWidth);
+    AG.el.style.height = (AG.dist + window.innerHeight) + "px";
+    AG.top = AG.el.getBoundingClientRect().top + window.scrollY;
+    AG.its = $$(".gal__it", AG.tr).map(function (el) { return { el: el, s: parseFloat(el.getAttribute("data-s")) || 0 }; });
+  }
+  function agPaint() {
+    if (!AG.tr) return;
+    var q = AG.dist ? Math.min(1, Math.max(0, (window.scrollY - AG.top) / AG.dist)) : 0;
+    AG.tr.style.transform = "translate3d(" + (-q * AG.dist).toFixed(1) + "px,0,0)";
+    // cada foto corre a su propia velocidad, como en la galería de Lando
+    if (!reduce) AG.its.forEach(function (it) { it.el.style.transform = "translate3d(" + (it.s * (0.5 - q) * 150).toFixed(1) + "px,0,0)"; });
+  }
+  var bio = $("#andyBio");
+  $$("[data-open-bio]").forEach(function (b) {
+    b.addEventListener("click", function () { if (bio && bio.showModal) { bio.showModal(); bio.scrollTop = 0; } });
+  });
+  $$("[data-close-bio]").forEach(function (b) { b.addEventListener("click", function () { bio.close(); }); });
+  if (bio) bio.addEventListener("click", function (e) { if (e.target === bio) bio.close(); });
+
   var HS = { dist: 0, top: 0, raf: 0 }, hs = $("#planes"), hsTrack = $("#plansTrack");
   function hsLayout() {
     var vw = window.innerWidth, vh = window.innerHeight;
     heroLayout();
+    agLayout();
     if (hs && hsTrack) {
       hs.style.height = "";
       HS.dist = Math.max(0, hsTrack.offsetWidth - vw);
@@ -397,6 +450,7 @@
     HS.raf = 0;
     var y = window.scrollY;
     heroPaint();
+    agPaint(); sayPaint(); discPaint();
     if (hsTrack) {
       var q = HS.dist ? Math.min(1, Math.max(0, (y - HS.top) / HS.dist)) : 0;
       hsTrack.style.transform = "translate3d(" + (-q * HS.dist).toFixed(1) + "px,0,0)";

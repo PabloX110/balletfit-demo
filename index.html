@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Outfit:wght@300..800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/styles.css?v=46">
+  <link rel="stylesheet" href="assets/css/styles.css?v=49">
 </head>
 <body class="is-intro">
 
@@ -80,49 +80,111 @@
         <h2>¿Qué es balletfit?</h2>
         <p>Bajo impacto, con tu propio peso y música.</p>
       </div>
-      <div class="acc reveal">
-        <article class="acc__item is-open" tabindex="0">
-          <span class="acc__label" aria-hidden="true">Mejor postura</span>
-          <div class="acc__body">
-            <h3>Mejor postura</h3>
-            <p>Espalda, hombros y cadera alineados.</p>
-          </div>
-        </article>
-        <article class="acc__item" tabindex="0">
-          <span class="acc__label" aria-hidden="true">Fuerza y tono</span>
-          <div class="acc__body">
-            <h3>Fuerza y tono</h3>
-            <p>Piernas, glúteos, abdomen y brazos.</p>
-          </div>
-        </article>
-        <article class="acc__item" tabindex="0">
-          <span class="acc__label" aria-hidden="true">Flexibilidad</span>
-          <div class="acc__body">
-            <h3>Flexibilidad</h3>
-            <p>Estiramiento guiado al final de cada clase.</p>
-          </div>
-        </article>
-      </div>
+      <ol class="disc reveal" id="disc">
+        <li class="disc__row is-on" tabindex="0"><span class="disc__n">(01)</span><h3 class="disc__t">Mejor postura</h3><p class="disc__d">Espalda, hombros y cadera alineados.</p></li>
+        <li class="disc__row" tabindex="0"><span class="disc__n">(02)</span><h3 class="disc__t">Fuerza y tono</h3><p class="disc__d">Piernas, glúteos, abdomen y brazos.</p></li>
+        <li class="disc__row" tabindex="0"><span class="disc__n">(03)</span><h3 class="disc__t">Flexibilidad</h3><p class="disc__d">Estiramiento guiado al final de cada clase.</p></li>
+      </ol>
 
-      <div class="coach reveal">
-        <div class="coach__media">
-          <div class="coach__photo" data-grow>
-            <video class="clip" src="assets/video/barra.mp4" poster="assets/video/barra.jpg" muted loop playsinline preload="none" aria-label="Andy Cáceres en la barra del estudio"></video>
-          </div>
-          <div class="coach__photo coach__photo--b" data-grow>
-            <video class="clip" src="assets/video/estiramiento.mp4" poster="assets/video/estiramiento.jpg" muted loop playsinline preload="none" aria-label="Andy Cáceres estirando en el estudio"></video>
-          </div>
-          <div class="coach__photo coach__photo--b" data-grow>
-            <video class="clip" src="assets/video/piso.mp4" poster="assets/video/piso.jpg" muted loop playsinline preload="none" aria-label="Andy Cáceres haciendo ejercicios de piso"></video>
-          </div>
-        </div>
-        <div class="coach__copy">
-          <h3>Andy Cáceres</h3>
-          <p>Única licencia oficial de Ballet Fit® en Guatemala.</p>
-          <!-- Aquí puede ir la biografía corta de Andy -->
+    </section>
+
+    <!-- ===== Conoce a Andy (como landonorris.com: frase, galería de lado, foto grande + Conocer más) ===== -->
+    <section class="section andy" id="andy" data-tone="light">
+      <div class="andy__say">
+        <p class="andy__kick">Fundadora de Ballet Fit Guatemala</p>
+        <p class="andy__big"><span class="sr-only">Para mí, bailar es mucho más que realizar movimientos: es una forma de expresión, libertad y conexión con nuestro propio cuerpo.</span><span aria-hidden="true"><span class="w">Para</span> <span class="w">mí,</span> <span class="w">bailar</span> <span class="w">es</span> <span class="w">mucho</span> <span class="w">más</span> <span class="w">que</span> <span class="w">realizar</span> <span class="w">movimientos:</span> <span class="w">es</span> <span class="w">una</span> <span class="w">forma</span> <span class="w">de</span> <span class="w w--hi">expresión</span><span class="w">,</span> <span class="w w--hi">libertad</span> <span class="w">y</span> <span class="w w--hi">conexión</span> <span class="w">con</span> <span class="w">nuestro</span> <span class="w">propio</span> <span class="w">cuerpo.</span></span></p>
+      </div>
+    </section>
+
+    <!-- Galería que corre de lado: los recuadros claros esperan las fotos de Andy -->
+    <section class="gal" id="andyGal" data-tone="light" aria-label="Fotos de Andy">
+      <div class="gal__pin">
+        <div class="gal__track" id="andyTrack">
+            <figure class="gal__it gal__it--quote" style="--y:-8vh" data-s="0"><p class="gal__q">Una historia de pasión, movimiento y propósito.</p><p class="gal__by">Fundadora de Ballet Fit Guatemala</p></figure>
+            <figure class="gal__it gal__it--w1" style="--y:-14vh" data-s=".6"><div class="gal__ph"><!-- foto de Andy: <img src="assets/img/andy_X.jpg" alt="Andy Cáceres"> --></div></figure>
+            <figure class="gal__it gal__it--w2" style="--y:16vh" data-s="-.5"><div class="gal__ph gal__ph--v"><video class="clip" src="assets/video/barra.mp4" poster="assets/video/barra.jpg" muted loop playsinline preload="none" aria-label="Andy Cáceres en la barra del estudio"></video></div></figure>
+            <figure class="gal__it gal__it--w3" style="--y:-24vh" data-s="1"><div class="gal__ph"><!-- foto de Andy: <img src="assets/img/andy_X.jpg" alt="Andy Cáceres"> --></div></figure>
+            <figure class="gal__it gal__it--quote" style="--y:10vh" data-s="0"><p class="gal__q">Porque nunca es tarde para volver a bailar, comenzar a moverte o descubrir una nueva versión de ti.</p><p class="gal__sig">Andy</p></figure>
+            <figure class="gal__it gal__it--w2" style="--y:-10vh" data-s="-.7"><div class="gal__ph gal__ph--v"><video class="clip" src="assets/video/estiramiento.mp4" poster="assets/video/estiramiento.jpg" muted loop playsinline preload="none" aria-label="Andy Cáceres estirando en el estudio"></video></div></figure>
+            <figure class="gal__it gal__it--w4" style="--y:22vh" data-s=".8"><div class="gal__ph"><!-- foto de Andy: <img src="assets/img/andy_X.jpg" alt="Andy Cáceres"> --></div></figure>
+            <figure class="gal__it gal__it--w3" style="--y:-20vh" data-s="-.4"><div class="gal__ph gal__ph--v"><video class="clip" src="assets/video/piso.mp4" poster="assets/video/piso.jpg" muted loop playsinline preload="none" aria-label="Andy Cáceres haciendo ejercicios de piso"></video></div></figure>
+            <figure class="gal__it gal__it--w1" style="--y:6vh" data-s=".5"><div class="gal__ph"><!-- foto de Andy: <img src="assets/img/andy_X.jpg" alt="Andy Cáceres"> --></div></figure>
         </div>
       </div>
     </section>
+
+    <section class="section andy-more" id="andyMore" data-tone="light">
+      <div class="andy-more__photo"><div class="andy-more__ph"><!-- foto de Andy: <img src="assets/img/andy_X.jpg" alt="Andy Cáceres"> --></div></div>
+      <div class="andy-more__copy reveal">
+        <h2>Conoce a Andy</h2>
+        <p class="andy__role">Fundadora e instructora certificada de Ballet Fit® Guatemala</p>
+        <button class="more" type="button" data-open-bio aria-haspopup="dialog">Conocer más<span class="more__ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
+      </div>
+    </section>
+
+    <dialog class="bio" id="andyBio" aria-labelledby="bioTitle">
+      <div class="bio__in">
+        <button class="bio__close" type="button" data-close-bio aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <h2 id="bioTitle">Conoce a Andy</h2>
+        <p class="andy__role">Fundadora de Ballet Fit Guatemala</p>
+        <p class="bio__lead">Una historia de pasión, movimiento y propósito.</p>
+        <div class="andy__body">
+          <div class="andy__part">
+            <h3>Formación y trayectoria</h3>
+            <ul class="andy__list">
+              <li>Licenciada en Administración de Empresas.</li>
+              <li>Maestría en Marketing.</li>
+              <li>Especialización en Marketing Digital.</li>
+              <li>Más de 10 años de formación en ballet clásico.</li>
+              <li>Formación en técnicas de respiración, flexibilidad y conciencia corporal.</li>
+              <li>Certificación como instructora de danza.</li>
+              <li>Certificación internacional como instructora de Ballet Fit® en España.</li>
+            </ul>
+          </div>
+
+          <div class="andy__part">
+            <h3>Mi historia, mi propósito</h3>
+              <p>Desde siempre, la danza ha sido una de mis grandes pasiones. Para mí, bailar es mucho más que realizar movimientos: es una forma de expresión, libertad y conexión con nuestro propio cuerpo.</p>
+              <p>Sin embargo, hubo un momento en mi vida en el que, debido a una lesión, los médicos me prohibieron volver a practicar ballet y levantar pesas.</p>
+              <p>Aquellas palabras marcaron mi historia, pero también me impulsaron a descubrir nuevas formas de movimiento.</p>
+              <p>Hoy, esa experiencia se ha convertido en uno de mis mayores propósitos: acercar la danza y el ejercicio a todas las personas, especialmente a las mujeres, sin importar su edad, experiencia o condición física.</p>
+              <p>Quiero que encuentres un espacio para ti. Un lugar donde puedas desconectarte de la rutina, disfrutar de la música, bailar y ejercitarte mientras descubres todo lo que tu cuerpo es capaz de hacer.</p>
+          </div>
+
+          <div class="andy__part">
+            <h3>¿Por qué Ballet Fit®?</h3>
+              <p>Ballet Fit® es un entrenamiento coreográfico inspirado en la técnica del ballet clásico y combinado con el fitness.</p>
+              <p>A través de movimientos elegantes y conscientes, trabajamos la propiocepción —la capacidad de reconocer la posición y el movimiento de nuestro cuerpo—, la postura, la coordinación, la flexibilidad, la movilidad, la fuerza y la resistencia cardiovascular.</p>
+              <p>El método utiliza principalmente el peso del propio cuerpo y propone un entrenamiento progresivo, enfocado en desarrollar una mejor técnica y calidad de movimiento.</p>
+              <p>Cada sesión es una oportunidad para sentirte más fuerte, moverte con mayor seguridad y descubrir la elegancia que existe en ti, en tus movimientos.</p>
+              <p>Las coreografías son desarrolladas y estructuradas desde la sede oficial de Ballet Fit® en España, siguiendo una metodología que permite evolucionar paso a paso, respetando la técnica y el proceso de aprendizaje. Cada trimestre promete una experiencia coreográfica nueva.</p>
+              <p>Porque creemos firmemente que una buena técnica es la base de un movimiento saludable.</p>
+          </div>
+
+          <div class="andy__part">
+            <h3>Un espacio para ti</h3>
+              <p class="andy__q">¿Te encanta bailar, aunque nunca hayas tomado una clase de ballet?</p>
+              <p class="andy__q">¿Alguna vez bailaste y te gustaría volver a experimentar esa sensación?</p>
+              <p class="andy__q">¿Tu médico te ha recomendado hacer ejercicio por salud, pero todavía no encuentras una actividad que realmente disfrutes?</p>
+              <p class="andy__q">¿Buscas una forma de ejercitarte que combine movimiento, música, elegancia y bienestar?</p>
+              <p>Entonces, Ballet Fit® puede ser para ti.</p>
+              <p>No necesitas experiencia previa en ballet. Solo las ganas de descubrir una nueva manera de moverte, cuidarte y disfrutar.</p>
+              <p>Si tienes una lesión o condición médica, podremos valorar las adaptaciones necesarias una vez que cuentes con la autorización de tu profesional de salud.</p>
+          </div>
+
+          <div class="andy__part">
+            <h3>Un sueño que llega a Guatemala</h3>
+              <p>Hoy me llena de orgullo ser pionera en introducir Ballet Fit® en Guatemala, como la primera instructora en traer oficialmente este método al país.</p>
+              <p>Más que inaugurar un espacio de entrenamiento, estoy cumpliendo un sueño: compartir con otras personas aquello que tanto amo y que ha formado parte de mi vida.</p>
+              <p>Deseo que cada sesión sea una experiencia en la que puedas sentirte libre, fuerte, elegante y, sobre todo, feliz.</p>
+              <p>Porque nunca es tarde para volver a bailar, comenzar a moverte o descubrir una nueva versión de ti.</p>
+              <p>Bienvenidos a Ballet Fit Guatemala.</p>
+          </div>
+
+          <p class="andy__sign">Con amor,<br><strong>Andy</strong><span>Fundadora e instructora certificada de Ballet Fit® Guatemala</span></p>
+        </div>
+      </div>
+    </dialog>
 
     <!-- ===== Clases ===== -->
     <section class="section classes" id="clases" data-tone="light">
@@ -281,7 +343,7 @@
     </form>
   </dialog>
 
-  <script src="assets/js/main.js?v=33" defer></script>
-  <script src="assets/js/logo3d.js?v=6" defer></script>
+  <script src="assets/js/main.js?v=35" defer></script>
+  <script src="assets/js/logo3d.js?v=7" defer></script>
 </body>
 </html>

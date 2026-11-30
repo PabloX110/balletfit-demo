@@ -19,8 +19,11 @@ const WIDE = {
   "inicio@.36":    { x: 0.50, y: -0.45, h: 0.56, ry: 0 },
   "inicio@.62":    { x: 0.50, y: 0.50, h: 0.56, ry: 0 },
   "inicio>":       { x: 0.50, y: 0.50, h: 0.56, ry: 0 },
-  metodo:          { x: 0.80, y: 0.30, h: 0.40, ry: -0.42 },
-  coach:           { x: 0.86, y: 0.50, h: 0.50, ry: -0.5 },
+  metodo:          { x: 0.82, y: 0.52, h: 0.52, ry: -0.42 },  // a un lado de las disciplinas, como la piedra de daiki
+  andy:            { x: 0.92, y: 0.15, h: 0.17, ry: -0.3 },   // chiquito en la esquina mientras se lee la frase y corre la galería
+  andyGal:         { x: 0.92, y: -0.3, h: 0.17, ry: -0.3 },   // se esconde arriba mientras corren las fotos
+  "andyGal>":      { x: 0.92, y: -0.3, h: 0.17, ry: -0.3 },
+  andyMore:        { x: 0.92, y: 0.15, h: 0.17, ry: 0.3 },
   clases:          { x: 0.52, y: 0.30, h: 0.38, ry: 0.2 },    // al centro, entre el título y las clases
   planes:          { x: 0.87, y: 0.19, h: 0.2, ry: -0.3 },
   "planes>":       { x: 0.13, y: 0.19, h: 0.2, ry: 0.3 },     // mientras Planes corre de lado, el logo lo acompaña
@@ -36,6 +39,7 @@ const NARROW = {
   "inicio@.62":    { x: 0.50, y: 0.50, h: 0.40, ry: 0 },
   "inicio>":       { x: 0.50, y: 0.50, h: 0.40, ry: 0 },
   metodo:          { x: 0.62, y: 1.45, h: 0.30, ry: 0 },
+  clases:          { x: 0.62, y: 1.45, h: 0.30, ry: 0 },   // sigue escondido sobre las fotos de Andy
   planes:          { x: 0.82, y: 0.17, h: 0.14, ry: -0.3 },
   "planes>":       { x: 0.18, y: 0.17, h: 0.14, ry: 0.3 },
   "como-funciona": { x: 0.62, y: 1.45, h: 0.30, ry: 0 },
@@ -62,7 +66,7 @@ scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 scene.environmentIntensity = 0.22;
 const key = new THREE.DirectionalLight(0xffffff, 0.8);
 key.position.set(-2, 3, 4);
-scene.add(key, new THREE.AmbientLight(0xffffff, 0.6));
+scene.add(key, new THREE.HemisphereLight(0xffffff, 0xd9ccd2, 0.9));
 
 const FOV = 28, DIST = 6;
 const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 50);
@@ -153,10 +157,9 @@ function tint(root) {
     if (!o.isMesh) return;
     const m = o.material;
     const isInk = /grafito/i.test(m.name || "") || /grafito/i.test(o.name || "");
-    m.color = new THREE.Color(isInk ? INK : MAUVE);
-    m.roughness = isInk ? 0.92 : 0.95;
-    m.metalness = 0;
-    m.envMapIntensity = isInk ? 0.3 : 0.25;
+    // mate: material solo difuso (Lambert), sin reflejos del entorno ni brillo especular
+    o.material = new THREE.MeshLambertMaterial({ color: new THREE.Color(isInk ? INK : MAUVE), name: m.name });
+    m.dispose();
   });
 }
 
