@@ -80,13 +80,13 @@
     var iv = $("#introVideo");
     var base = "assets/video/intro_" + (window.matchMedia("(max-aspect-ratio: 1/1)").matches ? "v" : "h");
     var started = false;
-    iv.poster = base + ".jpg?v=6";
-    iv.src = base + ".mp4?v=6";
+    iv.poster = base + ".jpg?v=7";
+    iv.src = base + ".mp4?v=7";
     iv.addEventListener("playing", function () { started = true; });
     iv.addEventListener("error", function () { endIntro(false); });
-    // La imagen dura 5.9 s (sin el compás de las palabras) y termina en el logo quieto, en el mismo lugar donde la portada lo tiene:
+    // La imagen dura 3.47 s: el logo, el muñeco se acerca, da la vuelta en 3D y queda quieto donde la portada lo tiene:
     // se abre la página justo ahí mientras el último acorde sigue sonando
-    var END = 5.86, HOLD = 0;
+    var END = 3.43, HOLD = 0;
     function watch() {
       if (introDone) return;
       if (iv.currentTime >= END + HOLD || iv.ended) { endIntro(false, true); return; }
@@ -329,7 +329,7 @@
   var heroEl = $("#inicio"), heroPin = $("#heroPin"), media = $("#heroMedia"), glass = $("#heroGlass"), rim = $("#heroRim"), heroMark = $("#heroMark"), marq = $("#heroMarq");
   var tiles = $$("#heroMedia .tile");
   // Dónde queda el logo en el último cuadro de la intro (en píxeles del video) para que empate exacto
-  var INTRO_MARK = { h: { W: 1920, H: 1080, x: 674, y: 150, w: 561, h: 775 }, v: { W: 1080, H: 1920, x: 150, y: 430, w: 765, h: 1053 } };
+  var INTRO_MARK = { h: { W: 1920, H: 1080, x: 678, y: 156, w: 552, h: 762 }, v: { W: 1080, H: 1920, x: 156, y: 438, w: 753, h: 1037 } };
   // Recuadros sueltos dentro del logo, como en podium (fracción del recuadro del logo): no lo llenan todo
   var INSIDE = {
     b1: [.40, .08, .27, .38], a2: [.04, .31, .30, .2], c2: [.56, .5, .36, .15],
@@ -338,7 +338,7 @@
   var FALL = [0.05, 0, 0.09, 0.03, 0.12, 0.07]; // orden en que se van los recuadros
   var DEPTH = [1, 0.75, 1.25, 0.9, 1.1, 0.7];      // qué tan "cerca" está cada uno (velocidad al acercarse)
   var FOCUS = [0.415, 0.4];                         // punto del logo (vidrio gris del cuerpo) por donde se entra
-  var deepEl = $("#heroDeep");
+  var deepEl = $("#heroDeep"), tint = $("#heroTint"), veil = $("#heroVeil");
   var PAD = { x: 10 / 277.2, y: 10 / 396.7 }; // la máscara de borde suave tiene 10 unidades de margen
   var HP = { m: null, len: 1, vw: 0, vh: 0 };
   var clamp01 = function (v) { return Math.min(1, Math.max(0, v)); };
@@ -352,7 +352,7 @@
     HP.m = { x: ox + im.x * s, y: oy + im.y * s, w: im.w * s, h: im.h * s };
     HP.vw = vw; HP.vh = vh;
     // la portada arranca con el ÚLTIMO CUADRO EXACTO del video (mismo encuadre cover), y desde ahí se disuelve en el vidrio
-    var endSrc = "assets/video/intro_" + (portrait ? "v" : "h") + "_end.jpg?v=1";
+    var endSrc = "assets/video/intro_" + (portrait ? "v" : "h") + "_end.jpg?v=2";
     if (heroMark.getAttribute("src") !== endSrc) heroMark.setAttribute("src", endSrc);
     heroMark.style.cssText = "";
     HP.len = Math.max(1, heroEl.offsetHeight - heroPin.offsetHeight);
@@ -377,12 +377,17 @@
     var g = S(m.x, m.y, m.w, m.h, ks);
     glass.style.cssText = "left:" + g[0].toFixed(1) + "px;top:" + g[1].toFixed(1) + "px;width:" + g[2].toFixed(1) + "px;height:" + g[3].toFixed(1) + "px";
     glass.style.visibility = p > 0.31 ? "hidden" : "";
+    // el mismo vidrio va también ENCIMA de los videos: así se ven al fondo, adentro del logo
+    if (tint) { tint.style.cssText = glass.style.cssText; tint.style.visibility = glass.style.visibility; }
     if (rim) { rim.style.cssText = glass.style.cssText; rim.style.opacity = (1 - ease(clamp01((z - 0.3) / 0.35))).toFixed(3); rim.style.visibility = z >= 0.65 ? "hidden" : ""; }
     // ya adentro, el vidrio (color del logo) es el fondo de la pantalla
     var deep = 0.64 * ease(clamp01((p - 0.12) / 0.16)) + 0.3 * ease(clamp01((p - 0.28) / 0.12));
     // 4) SALIR: el fondo se aclara a blanco mientras los videos se van para abajo
     deep *= 1 - ease(clamp01((p - 0.6) / 0.14));
     if (deepEl) { deepEl.style.opacity = deep.toFixed(3); deepEl.style.visibility = deep <= 0.001 ? "hidden" : "visible"; }
+    // ya adentro, un velo del mismo vidrio queda sobre los videos (siguen viéndose al fondo)
+    if (veil) { veil.style.opacity = (deep * 0.34).toFixed(3); veil.style.visibility = deep <= 0.001 ? "hidden" : "visible"; }
+    DT.on = p < 0.05;
     document.body.classList.toggle("is-deep", deep > 0.45);
     media.classList.toggle("is-in", z >= 1);
     media.style.setProperty("--open", ease(clamp01((z - 0.45) / 0.4)).toFixed(3));
@@ -412,6 +417,64 @@
       marq.parentNode.style.transform = "translate3d(0," + ((1 - w) * 40).toFixed(1) + "px,0)";
     }
   }
+  /* ---------- Pixeles que se deshacen al pasar el mouse por el logo (como podium) ---------- */
+  var DT = { el: $("#heroDither"), on: true, pts: [], raf: 0, cell: 3, w: 0, h: 0, ctx: null, img: null, buf: null, last: null, seed: 1 };
+  var INK32 = 0, WHITE32 = 0;
+  (function () {
+    if (!DT.el || reduce || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) { DT.el = null; return; }
+    DT.ctx = DT.el.getContext("2d");
+    var le = new Uint8Array(new Uint32Array([1]).buffer)[0] === 1;
+    WHITE32 = 0xffffffff >>> 0;
+    INK32 = le ? ((255 << 24) | (0x2e << 16) | (0x2d << 8) | 0x2d) >>> 0 : ((0x2d << 24) | (0x2d << 16) | (0x2e << 8) | 255) >>> 0;
+  })();
+  function dtSize() {
+    if (!DT.el) return;
+    DT.w = Math.ceil(window.innerWidth / DT.cell); DT.h = Math.ceil(window.innerHeight / DT.cell);
+    DT.el.width = DT.w; DT.el.height = DT.h;
+    DT.img = DT.ctx.createImageData(DT.w, DT.h); DT.buf = new Uint32Array(DT.img.data.buffer);
+  }
+  function dtRand() { var x = DT.seed; x ^= x << 13; x ^= x >>> 17; x ^= x << 5; DT.seed = x >>> 0; return DT.seed / 4294967296; }
+  var LIFE = 750, RAD = 17;
+  function dtFrame(now) {
+    DT.raf = 0;
+    if (!DT.el) return;
+    DT.pts = DT.pts.filter(function (q) { return now - q.t < LIFE; });
+    DT.buf.fill(0);
+    DT.seed = (now * 7919) >>> 0 || 1;
+    DT.pts.forEach(function (q) {
+      var life = 1 - (now - q.t) / LIFE, r = RAD * (0.5 + 0.5 * life), r2 = r * r;
+      var x0 = Math.max(0, Math.floor(q.x - r)), x1 = Math.min(DT.w - 1, Math.ceil(q.x + r));
+      var y0 = Math.max(0, Math.floor(q.y - r)), y1 = Math.min(DT.h - 1, Math.ceil(q.y + r));
+      for (var y = y0; y <= y1; y++) for (var x = x0; x <= x1; x++) {
+        var dx = x - q.x, dy = y - q.y, d2 = dx * dx + dy * dy;
+        if (d2 > r2) continue;
+        var pr = Math.pow(1 - Math.sqrt(d2) / r, 0.7) * life;
+        var rr = dtRand();
+        if (rr < pr * 0.85) DT.buf[y * DT.w + x] = rr < pr * 0.12 ? INK32 : WHITE32;
+      }
+    });
+    DT.ctx.putImageData(DT.img, 0, 0);
+    if (DT.pts.length) DT.raf = requestAnimationFrame(dtFrame);
+  }
+  if (DT.el) {
+    dtSize();
+    window.addEventListener("resize", dtSize);
+    window.addEventListener("pointermove", function (e) {
+      if (!DT.on || e.pointerType !== "mouse") { DT.last = null; return; }
+      var x = e.clientX / DT.cell, y = e.clientY / DT.cell, now = performance.now();
+      // rellena el camino entre un movimiento y otro para que la estela sea continua
+      if (DT.last) {
+        var dx = x - DT.last.x, dy = y - DT.last.y, n = Math.min(20, Math.floor(Math.sqrt(dx * dx + dy * dy) / 4));
+        for (var i = 1; i <= n; i++) DT.pts.push({ x: DT.last.x + dx * i / (n + 1), y: DT.last.y + dy * i / (n + 1), t: now });
+      }
+      DT.pts.push({ x: x, y: y, t: now });
+      if (DT.pts.length > 140) DT.pts.splice(0, DT.pts.length - 140);
+      DT.last = { x: x, y: y };
+      if (!DT.raf) DT.raf = requestAnimationFrame(dtFrame);
+    }, { passive: true });
+    document.documentElement.addEventListener("pointerleave", function () { DT.last = null; });
+  }
+
   /* ---------- Disciplinas (como daikifujita.com): la fila activa se oscurece ---------- */
   var discRows = $$(".disc__row"), discHover = null;
   function discSet(row) { discRows.forEach(function (r) { r.classList.toggle("is-on", r === row); }); }

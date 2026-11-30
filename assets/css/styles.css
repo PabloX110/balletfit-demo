@@ -1147,3 +1147,18 @@ body.is-deep .top__logo:not(.top__logo--light) { opacity: 0; }
 .hero__mark { left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
 .hero__mark { transition: opacity 1.2s cubic-bezier(.45, 0, .2, 1) .05s, filter 1s cubic-bezier(.45, 0, .2, 1) .05s; }
 body.is-open .hero__mark { opacity: 0; filter: blur(4px); }
+
+/* ---------- Videos al fondo del vidrio, como podium ---------- */
+/* el vidrio del logo también va encima: los blancos de la pared quedan teñidos y el video se ve adentro */
+.hero__tint { position: absolute; z-index: 1; pointer-events: none; background: url("../img/mark_glass.svg") center / 100% 100% no-repeat; opacity: .5; }
+.hero__veil { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: var(--ink); opacity: 0; visibility: hidden; }
+.hero__rim { z-index: 2; }
+/* bordes suaves: los recuadros no se ven pegados encima */
+.tile { -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent), linear-gradient(180deg, transparent, #000 9%, #000 91%, transparent);
+        -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent), linear-gradient(180deg, transparent, #000 9%, #000 91%, transparent);
+        mask-composite: intersect; }
+body.is-open .tile .clip { filter: saturate(.88) contrast(1.04); }
+/* el video de piso: Andy está en la parte de abajo del cuadro */
+.tile[data-tile="c2"] .clip { object-position: 50% 80%; }
+/* pixeles del mouse */
+.hero__dither { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; pointer-events: none; image-rendering: pixelated; }
