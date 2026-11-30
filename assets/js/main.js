@@ -325,29 +325,20 @@
   }, { passive: true });
   document.documentElement.classList.toggle("smooth", SM.on);
 
-  /* ---------- Portada: el logo es una ventana con los videos; al bajar se ordena ---------- */
-  var heroEl = $("#inicio"), heroPin = $("#heroPin"), media = $("#heroMedia"), heroMark = $("#heroMark"), marq = $("#heroMarq");
-  var tiles = $$("#heroMedia .tile"), foot = $(".hero__foot");
-  // Dónde queda el logo en el último cuadro de la intro (fracción del video) para que empate exacto
+  /* ---------- Portada: logo transparente con videos (como podium) → logo 3D con letras (como daiki) ---------- */
+  var heroEl = $("#inicio"), heroPin = $("#heroPin"), media = $("#heroMedia"), glass = $("#heroGlass"), heroMark = $("#heroMark"), marq = $("#heroMarq");
+  var tiles = $$("#heroMedia .tile");
+  // Dónde queda el logo en el último cuadro de la intro (en píxeles del video) para que empate exacto
   var INTRO_MARK = { h: { W: 1920, H: 1080, x: 674, y: 150, w: 561, h: 775 }, v: { W: 1080, H: 1920, x: 150, y: 430, w: 765, h: 1053 } };
-  // Collage dentro del logo (fracción del recuadro del logo) y lugar final (fracción de la pantalla)
-  var COLLAGE = {
-    a1: [0, 0, .36, .42], a2: [0, .42, .36, .58],
-    b1: [.36, 0, .30, .55], b2: [.36, .55, .30, .45],
-    c1: [.66, 0, .34, .5], c2: [.66, .5, .34, .5]
+  // Recuadros sueltos dentro del logo, como en podium (fracción del recuadro del logo): no lo llenan todo
+  var INSIDE = {
+    b1: [.40, .08, .27, .38], a2: [.04, .31, .30, .2], c2: [.56, .5, .36, .15],
+    a1: [.33, .63, .2, .3], b2: [.12, .5, .16, .12], c1: [.62, .0, .17, .12]
   };
-  var ORDER_WIDE = {
-    b1: [.05, .17, .14, .42], a1: [.21, .31, .10, .21], a2: [.11, .63, .18, .27],
-    c1: [.69, .15, .12, .23], c2: [.82, .22, .13, .41], b2: [.70, .57, .18, .31]
-  };
-  var ORDER_NARROW = {
-    b1: [.05, .10, .38, .27], a1: [.47, .10, .22, .15], c1: [.73, .10, .22, .21],
-    a2: [.05, .67, .30, .23], b2: [.39, .73, .24, .17], c2: [.67, .63, .28, .27]
-  };
-  var HP = { m: null, raf: 0, len: 0, vw: 0, vh: 0 };
+  var PAD = { x: 10 / 277.2, y: 10 / 396.7 }; // la máscara de borde suave tiene 10 unidades de margen
+  var HP = { m: null, len: 1, vw: 0, vh: 0 };
   var clamp01 = function (v) { return Math.min(1, Math.max(0, v)); };
   var ease = function (t) { return t * t * t * (t * (t * 6 - 15) + 10); };
-  var mix = function (a, b, t) { return a + (b - a) * t; };
   function heroLayout() {
     if (!heroPin) return;
     var vw = heroPin.clientWidth, vh = window.innerHeight;
@@ -355,41 +346,40 @@
     // el video de la intro llena la pantalla recortando (cover): mismo cálculo aquí
     var s = Math.max(vw / im.W, vh / im.H), ox = (vw - im.W * s) / 2, oy = (vh - im.H * s) / 2;
     HP.m = { x: ox + im.x * s, y: oy + im.y * s, w: im.w * s, h: im.h * s };
-    HP.vw = vw; HP.vh = vh; HP.wide = vw >= 1024;
+    HP.vw = vw; HP.vh = vh;
     heroMark.style.cssText = "left:" + HP.m.x + "px;top:" + HP.m.y + "px;width:" + HP.m.w + "px;height:" + HP.m.h + "px";
     HP.len = Math.max(1, heroEl.offsetHeight - heroPin.offsetHeight);
     if (marq) marq.style.animationDuration = Math.max(18, marq.scrollWidth / 2 / 95).toFixed(1) + "s";
     heroPaint();
   }
   function heroPaint() {
-    HP.raf = 0;
     if (!HP.m) return;
-    var m = HP.m, vw = HP.vw, vh = HP.vh;
+    var m = HP.m;
     var p = reduce ? 0 : clamp01(window.scrollY / HP.len);
-    // 1) la ventana se abre: el logo crece desde su centro y el collage aparece completo
-    var a = ease(clamp01((p - 0.04) / 0.3));
-    var k = 1 + a * 2.4, cx = m.x + m.w * 0.5, cy = m.y + m.h * 0.52;
-    var mw = m.w * k, mh = m.h * k, mx = cx - mw * 0.5, my = cy - mh * 0.52;
-    if (a >= 0.999) media.style.webkitMaskImage = media.style.maskImage = "none";
-    else {
-      media.style.webkitMaskImage = media.style.maskImage = "";
-      var pos = mx.toFixed(1) + "px " + my.toFixed(1) + "px, 0 0", size = mw.toFixed(1) + "px " + mh.toFixed(1) + "px, 100% 100%";
-      media.style.webkitMaskPosition = media.style.maskPosition = pos;
-      media.style.webkitMaskSize = media.style.maskSize = size;
-      media.style.setProperty("--open", a.toFixed(3));
-    }
-    if (foot) { foot.style.opacity = (1 - clamp01(p / 0.12)).toFixed(3); foot.style.visibility = p > 0.12 ? "hidden" : ""; }
-    // 2) cada video y foto se va a su lugar, uno tras otro
-    var order = HP.wide ? ORDER_WIDE : ORDER_NARROW;
-    tiles.forEach(function (el, i) {
-      var key = el.getAttribute("data-tile"), c = COLLAGE[key], o = order[key];
-      var t = ease(clamp01((p - 0.34 - i * 0.035) / 0.36));
-      var x = mix(m.x + c[0] * m.w, o[0] * vw, t), y = mix(m.y + c[1] * m.h, o[1] * vh, t);
-      var w = mix(c[2] * m.w, o[2] * vw, t), h = mix(c[3] * m.h, o[3] * vh, t);
-      // los recuadros oscuros forman el cuerpo del logo; al acomodarse pasan a malva (esperan foto)
-      var bg = el.classList.contains("tile--ink") ? ";background-color:color-mix(in srgb, #af909f " + (t * 100).toFixed(1) + "%, #2d2d2e)" : "";
-      el.style.cssText = "left:" + x.toFixed(1) + "px;top:" + y.toFixed(1) + "px;width:" + w.toFixed(1) + "px;height:" + h.toFixed(1) + "px;border-radius:" + (t * 14).toFixed(1) + "px" + bg;
+    // 1) al bajar, la ventana se acerca (crece desde su centro) y todo lo de adentro se va
+    var z = ease(clamp01((p - 0.04) / 0.36)), k = 1 + z * 2.6;
+    var cx = m.x + m.w * 0.5, cy = m.y + m.h * 0.5;
+    var R = function (x, y, w, h) { return [cx + (x - cx) * k, cy + (y - cy) * k, w * k, h * k]; };
+    var r = R(m.x - PAD.x * m.w, m.y - PAD.y * m.h, m.w * (1 + 2 * PAD.x), m.h * (1 + 2 * PAD.y));
+    media.style.webkitMaskPosition = media.style.maskPosition = r[0].toFixed(1) + "px " + r[1].toFixed(1) + "px";
+    media.style.webkitMaskSize = media.style.maskSize = r[2].toFixed(1) + "px " + r[3].toFixed(1) + "px";
+    var g = R(m.x, m.y, m.w, m.h);
+    glass.style.cssText = "left:" + g[0].toFixed(1) + "px;top:" + g[1].toFixed(1) + "px;width:" + g[2].toFixed(1) + "px;height:" + g[3].toFixed(1) + "px";
+    var gone = ease(clamp01((p - 0.2) / 0.22));
+    media.style.opacity = (1 - gone).toFixed(3);
+    media.style.visibility = gone >= 1 ? "hidden" : "";
+    tiles.forEach(function (el) {
+      var c = INSIDE[el.getAttribute("data-tile")];
+      var t = R(m.x + c[0] * m.w, m.y + c[1] * m.h, c[2] * m.w, c[3] * m.h);
+      el.style.left = t[0].toFixed(1) + "px"; el.style.top = t[1].toFixed(1) + "px";
+      el.style.width = t[2].toFixed(1) + "px"; el.style.height = t[3].toFixed(1) + "px";
     });
+    // 2) ya sin imágenes, entran las letras gigantes detrás del logo 3D
+    if (marq) {
+      var w = ease(clamp01((p - 0.36) / 0.18));
+      marq.parentNode.style.opacity = w.toFixed(3);
+      marq.parentNode.style.transform = "translate3d(0," + ((1 - w) * 40).toFixed(1) + "px,0)";
+    }
   }
   var HS = { dist: 0, top: 0, raf: 0 }, hs = $("#planes"), hsTrack = $("#plansTrack");
   function hsLayout() {

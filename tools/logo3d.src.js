@@ -15,10 +15,10 @@ const INK = "#2d2d2e", MAUVE = "#af909f";
 // en fracción del alto de la pantalla; ry = giro de reposo (radianes). y > 1 = fuera, abajo.
 const WIDE = {
   // Portada: escondido arriba mientras el logo-ventana se abre; baja al centro cuando los videos se acomodan
-  inicio:          { x: 0.50, y: -0.45, h: 0.50, ry: 0 },
-  "inicio@.3":     { x: 0.50, y: -0.45, h: 0.50, ry: 0 },
-  "inicio@.78":    { x: 0.50, y: 0.50, h: 0.50, ry: 0 },
-  "inicio>":       { x: 0.50, y: 0.50, h: 0.50, ry: 0 },
+  inicio:          { x: 0.50, y: -0.45, h: 0.56, ry: 0 },
+  "inicio@.36":    { x: 0.50, y: -0.45, h: 0.56, ry: 0 },
+  "inicio@.62":    { x: 0.50, y: 0.50, h: 0.56, ry: 0 },
+  "inicio>":       { x: 0.50, y: 0.50, h: 0.56, ry: 0 },
   metodo:          { x: 0.80, y: 0.30, h: 0.40, ry: -0.42 },
   coach:           { x: 0.86, y: 0.50, h: 0.50, ry: -0.5 },
   clases:          { x: 0.52, y: 0.30, h: 0.38, ry: 0.2 },    // al centro, entre el título y las clases
@@ -31,10 +31,10 @@ const WIDE = {
 };
 // En celular no hay un costado libre: el logo vive en la portada y al bajar se va hacia abajo
 const NARROW = {
-  inicio:          { x: 0.50, y: -0.40, h: 0.30, ry: 0 },
-  "inicio@.3":     { x: 0.50, y: -0.40, h: 0.30, ry: 0 },
-  "inicio@.78":    { x: 0.50, y: 0.48, h: 0.30, ry: 0 },
-  "inicio>":       { x: 0.50, y: 0.48, h: 0.30, ry: 0 },
+  inicio:          { x: 0.50, y: -0.40, h: 0.40, ry: 0 },
+  "inicio@.36":    { x: 0.50, y: -0.40, h: 0.40, ry: 0 },
+  "inicio@.62":    { x: 0.50, y: 0.50, h: 0.40, ry: 0 },
+  "inicio>":       { x: 0.50, y: 0.50, h: 0.40, ry: 0 },
   metodo:          { x: 0.62, y: 1.45, h: 0.30, ry: 0 },
   planes:          { x: 0.82, y: 0.17, h: 0.14, ry: -0.3 },
   "planes>":       { x: 0.18, y: 0.17, h: 0.14, ry: 0.3 },

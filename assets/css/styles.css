@@ -913,3 +913,46 @@ html { scroll-padding-top: 84px; }
   -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent);
   opacity: 0; transition: opacity .3s ease; }
 .top.is-past::before { opacity: 1; }
+
+/* =====================================================================
+   Portada v2: logo transparente como podium, luego logo 3D con letras como daiki
+   ===================================================================== */
+.hero, html.hmode .hero { height: 320vh; }
+.hero__media { contain: strict; --open: 0;
+  -webkit-mask-image: url("../img/mark_soft.svg"); mask-image: url("../img/mark_soft.svg");
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+/* Dentro del logo: el color del logo como vidrio oscuro con brillo suave, y recuadros sueltos de video */
+.hero__glass { position: absolute; background:
+    radial-gradient(60% 45% at 30% 22%, rgba(255, 255, 255, .3), rgba(255, 255, 255, 0) 70%),
+    radial-gradient(55% 40% at 75% 85%, rgba(255, 255, 255, .2), rgba(255, 255, 255, 0) 70%),
+    url("../img/mark_fill.svg") center / 100% 100% no-repeat; opacity: .9; }
+.tile { background: transparent; border-radius: 0; }
+.tile--slot { background: rgba(255, 255, 255, .28); }
+.tile .clip { background: transparent; }
+/* Las letras solo aparecen cuando ya se fueron las imágenes */
+.hero .marq { opacity: 0; will-change: opacity, transform; }
+.hero .hero__title { transition: none; }
+
+/* Entrada (motion graphic): el logo plano de la intro se vuelve vidrio y los videos aparecen uno a uno */
+.hero__mark { transition: opacity .7s ease .1s; }
+.tile { clip-path: inset(100% 0 0 0); transition: clip-path .8s cubic-bezier(.23, 1, .32, 1); }
+body.is-open .tile { clip-path: inset(0 0 0 0); }
+body.is-open .tile:nth-of-type(2) { transition-delay: .25s; }
+body.is-open .tile:nth-of-type(3) { transition-delay: .37s; }
+body.is-open .tile:nth-of-type(4) { transition-delay: .49s; }
+body.is-open .tile:nth-of-type(5) { transition-delay: .61s; }
+body.is-open .tile:nth-of-type(6) { transition-delay: .73s; }
+body.is-open .tile:nth-of-type(7) { transition-delay: .85s; }
+.hero__glass { transition: opacity .9s ease .1s; }
+body:not(.is-open) .hero__glass { opacity: 1; }
+@keyframes breathe { 0% { transform: scale(1); } 40% { transform: scale(1.025); } 100% { transform: scale(1); } }
+body.is-open .hero__pin { animation: breathe 1.4s cubic-bezier(.77, 0, .175, 1) .05s 1 both; }
+
+@media (max-width: 640px) {
+  .hero, html.hmode .hero { height: 280vh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero, html.hmode .hero { height: 100svh; }
+  .tile { clip-path: none; }
+  body.is-open .hero__pin { animation: none; }
+}
