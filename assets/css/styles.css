@@ -791,3 +791,17 @@ html.hmode .coach__media .coach__photo:first-child { aspect-ratio: 4 / 5; }
   .coach__media .coach__photo, .coach__media .coach__photo--b { width: auto; }
 }
 html.smode .hero > .hero__copy { margin: auto 0; }
+
+/* ---------- Scroll vertical con el logo 3D ---------- */
+html.smooth { scroll-behavior: auto; }
+.logo3d { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 3; pointer-events: none; opacity: 0; transition: opacity .9s var(--ease); }
+.logo3d.is-on { opacity: 1; }
+@media (min-width: 1024px) {
+  .hero__copy { max-width: min(640px, 50vw); }
+}
+@media (max-width: 1023px) {
+  .hero { align-content: start; }
+}
+.foot__cta { margin-bottom: 64px; }
+html.hmode .foot__cta { margin-bottom: clamp(36px, 7vh, 72px); }
+@media (max-width: 1023px) { .hero { min-height: calc(100svh - 64px); } }

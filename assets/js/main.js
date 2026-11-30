@@ -155,6 +155,7 @@
   // Celular y tableta (pantalla táctil): la pista se desliza de lado con el dedo, con imán por capítulo
   var mqS = window.matchMedia("(hover: none) and (pointer: coarse)");
   var S = { on: false, raf: 0 };
+  var SIDEWAYS = false;
   var themeMeta = document.querySelector('meta[name="theme-color"]');
   function panelsNow() {
     return $$("#htrack > main > section, #htrack > footer").map(function (el) {
@@ -162,7 +163,8 @@
     });
   }
   function hLayout() {
-    var on = mqH.matches, son = !on && mqS.matches;
+    // Scroll vertical (como la referencia): los modos de lado quedan apagados. Para volver: SIDEWAYS = true
+    var on = SIDEWAYS && mqH.matches, son = SIDEWAYS && !on && mqS.matches;
     document.documentElement.classList.toggle("hmode", on);
     document.documentElement.classList.toggle("smode", son);
     H.on = on; S.on = son;
@@ -293,6 +295,35 @@
   });
   hLayout();
   requestAnimationFrame(hTick);
+
+  /* ---------- Scroll suave con inercia (computadora con mouse o trackpad) ---------- */
+  // La rueda mueve un objetivo y la página lo alcanza poco a poco; teclado, barra y enlaces siguen nativos.
+  var SM = { on: !reduce && window.matchMedia("(hover: hover) and (pointer: fine)").matches, y: window.scrollY, t: window.scrollY, raf: 0 };
+  function smMax() { return Math.max(0, document.documentElement.scrollHeight - window.innerHeight); }
+  function smStep() {
+    var d = SM.t - SM.y;
+    if (Math.abs(d) < 0.5) { SM.y = SM.t; window.scrollTo(0, SM.y); SM.raf = 0; return; }
+    SM.y += d * 0.1;
+    window.scrollTo(0, SM.y);
+    SM.raf = requestAnimationFrame(smStep);
+  }
+  window.addEventListener("wheel", function (e) {
+    if (!SM.on || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    if (nav.classList.contains("is-open") || document.body.classList.contains("is-intro")) return;
+    var el = e.target.closest && e.target.closest("textarea, select, .intro");
+    if (el) return;
+    e.preventDefault();
+    if (!SM.raf) SM.y = SM.t = window.scrollY;
+    var d = e.deltaMode === 1 ? e.deltaY * 40 : e.deltaMode === 2 ? e.deltaY * window.innerHeight : e.deltaY;
+    SM.t = Math.max(0, Math.min(smMax(), SM.t + d));
+    if (!SM.raf) SM.raf = requestAnimationFrame(smStep);
+  }, { passive: false });
+  // Si algo más mueve la página (teclado, barra, enlaces), el scroll suave se pone al día
+  window.addEventListener("scroll", function () {
+    if (SM.raf && Math.abs(window.scrollY - SM.y) > 60) { cancelAnimationFrame(SM.raf); SM.raf = 0; }
+    if (!SM.raf) SM.y = SM.t = window.scrollY;
+  }, { passive: true });
+  document.documentElement.classList.toggle("smooth", SM.on);
 
   /* ---------- Color de fondo por sección (blanco, malva o carbón) ---------- */
   // La sección que cruza el centro de la pantalla decide el color de toda la página
