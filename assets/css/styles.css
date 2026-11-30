@@ -778,3 +778,16 @@ html.hmode .class-card { width: min(420px, 30vw); padding: 28px 0 0; border-top:
   .coach__media .coach__photo { width: 58%; max-width: none; }
   .coach__media .coach__photo--b { width: 38%; }
 }
+
+/* ---------- Portada sin video; los tres videos de Andy en su biografía ---------- */
+.hero, html.hmode .hero { grid-template-columns: minmax(0, 1fr); }
+.coach__media { display: grid; grid-template-columns: 300px 200px; gap: 18px; align-items: end; }
+.coach__media .coach__photo:first-child { grid-row: 1 / span 2; align-self: stretch; aspect-ratio: auto; }
+.coach__media .coach__photo--b { width: 200px; aspect-ratio: 3 / 4; }
+html.hmode .coach__media { display: flex; align-items: flex-end; }
+html.hmode .coach__media .coach__photo:first-child { aspect-ratio: 4 / 5; }
+@media (max-width: 860px) {
+  .coach__media { grid-template-columns: 1.5fr 1fr; max-width: 440px; gap: 12px; }
+  .coach__media .coach__photo, .coach__media .coach__photo--b { width: auto; }
+}
+html.smode .hero > .hero__copy { margin: auto 0; }
