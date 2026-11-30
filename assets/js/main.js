@@ -387,7 +387,6 @@
     if (deepEl) { deepEl.style.opacity = deep.toFixed(3); deepEl.style.visibility = deep <= 0.001 ? "hidden" : "visible"; }
     // ya adentro, un velo del mismo vidrio queda sobre los videos (siguen viéndose al fondo)
     if (veil) { veil.style.opacity = (deep * 0.34).toFixed(3); veil.style.visibility = deep <= 0.001 ? "hidden" : "visible"; }
-    DT.on = p < 0.05;
     document.body.classList.toggle("is-deep", deep > 0.45);
     media.classList.toggle("is-in", z >= 1);
     media.style.setProperty("--open", ease(clamp01((z - 0.45) / 0.4)).toFixed(3));
@@ -417,64 +416,6 @@
       marq.parentNode.style.transform = "translate3d(0," + ((1 - w) * 40).toFixed(1) + "px,0)";
     }
   }
-  /* ---------- Pixeles que se deshacen al pasar el mouse por el logo (como podium) ---------- */
-  var DT = { el: $("#heroDither"), on: true, pts: [], raf: 0, cell: 3, w: 0, h: 0, ctx: null, img: null, buf: null, last: null, seed: 1 };
-  var INK32 = 0, WHITE32 = 0;
-  (function () {
-    if (!DT.el || reduce || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) { DT.el = null; return; }
-    DT.ctx = DT.el.getContext("2d");
-    var le = new Uint8Array(new Uint32Array([1]).buffer)[0] === 1;
-    WHITE32 = 0xffffffff >>> 0;
-    INK32 = le ? ((255 << 24) | (0x2e << 16) | (0x2d << 8) | 0x2d) >>> 0 : ((0x2d << 24) | (0x2d << 16) | (0x2e << 8) | 255) >>> 0;
-  })();
-  function dtSize() {
-    if (!DT.el) return;
-    DT.w = Math.ceil(window.innerWidth / DT.cell); DT.h = Math.ceil(window.innerHeight / DT.cell);
-    DT.el.width = DT.w; DT.el.height = DT.h;
-    DT.img = DT.ctx.createImageData(DT.w, DT.h); DT.buf = new Uint32Array(DT.img.data.buffer);
-  }
-  function dtRand() { var x = DT.seed; x ^= x << 13; x ^= x >>> 17; x ^= x << 5; DT.seed = x >>> 0; return DT.seed / 4294967296; }
-  var LIFE = 750, RAD = 17;
-  function dtFrame(now) {
-    DT.raf = 0;
-    if (!DT.el) return;
-    DT.pts = DT.pts.filter(function (q) { return now - q.t < LIFE; });
-    DT.buf.fill(0);
-    DT.seed = (now * 7919) >>> 0 || 1;
-    DT.pts.forEach(function (q) {
-      var life = 1 - (now - q.t) / LIFE, r = RAD * (0.5 + 0.5 * life), r2 = r * r;
-      var x0 = Math.max(0, Math.floor(q.x - r)), x1 = Math.min(DT.w - 1, Math.ceil(q.x + r));
-      var y0 = Math.max(0, Math.floor(q.y - r)), y1 = Math.min(DT.h - 1, Math.ceil(q.y + r));
-      for (var y = y0; y <= y1; y++) for (var x = x0; x <= x1; x++) {
-        var dx = x - q.x, dy = y - q.y, d2 = dx * dx + dy * dy;
-        if (d2 > r2) continue;
-        var pr = Math.pow(1 - Math.sqrt(d2) / r, 0.7) * life;
-        var rr = dtRand();
-        if (rr < pr * 0.85) DT.buf[y * DT.w + x] = rr < pr * 0.12 ? INK32 : WHITE32;
-      }
-    });
-    DT.ctx.putImageData(DT.img, 0, 0);
-    if (DT.pts.length) DT.raf = requestAnimationFrame(dtFrame);
-  }
-  if (DT.el) {
-    dtSize();
-    window.addEventListener("resize", dtSize);
-    window.addEventListener("pointermove", function (e) {
-      if (!DT.on || e.pointerType !== "mouse") { DT.last = null; return; }
-      var x = e.clientX / DT.cell, y = e.clientY / DT.cell, now = performance.now();
-      // rellena el camino entre un movimiento y otro para que la estela sea continua
-      if (DT.last) {
-        var dx = x - DT.last.x, dy = y - DT.last.y, n = Math.min(20, Math.floor(Math.sqrt(dx * dx + dy * dy) / 4));
-        for (var i = 1; i <= n; i++) DT.pts.push({ x: DT.last.x + dx * i / (n + 1), y: DT.last.y + dy * i / (n + 1), t: now });
-      }
-      DT.pts.push({ x: x, y: y, t: now });
-      if (DT.pts.length > 140) DT.pts.splice(0, DT.pts.length - 140);
-      DT.last = { x: x, y: y };
-      if (!DT.raf) DT.raf = requestAnimationFrame(dtFrame);
-    }, { passive: true });
-    document.documentElement.addEventListener("pointerleave", function () { DT.last = null; });
-  }
-
   /* ---------- Disciplinas (como daikifujita.com): la fila activa se oscurece ---------- */
   var discRows = $$(".disc__row"), discHover = null;
   function discSet(row) { discRows.forEach(function (r) { r.classList.toggle("is-on", r === row); }); }
