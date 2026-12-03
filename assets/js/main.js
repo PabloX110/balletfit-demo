@@ -55,6 +55,14 @@
     if (introDone) return;
     introDone = true;
     try { sessionStorage.setItem("bf_intro", "1"); } catch (e) {}
+    // Portada en movimiento: la intro termina con el muñeco al centro, el 3D aparece encima (logo3d:on),
+    // se va a la derecha (logo3d:move) y entonces entran las letras por la izquierda.
+    // Sin intro (o si el 3D no carga), las letras salen de una vez.
+    if (fast) document.body.classList.add("hero-in");
+    else {
+      document.body.classList.add("from-intro");
+      setTimeout(function () { document.body.classList.add("mark-gone", "hero-in"); }, 3200);
+    }
     document.body.classList.remove("is-intro");
     document.body.classList.add("is-open");
     var v = $("#introVideo");
@@ -74,6 +82,8 @@
     }
     setTimeout(kickReveal, 350);
   }
+  document.addEventListener("logo3d:on", function () { requestAnimationFrame(function () { document.body.classList.add("mark-gone"); }); });
+  document.addEventListener("logo3d:move", function () { document.body.classList.add("hero-in"); });
   if (!intro || seen || reduce) { endIntro(true); }
   else {
     // Video de la marca con música: vertical en celular, horizontal en pantallas anchas
@@ -82,6 +92,8 @@
     var started = false;
     iv.poster = base + ".jpg?v=8";
     iv.src = base + ".mp4?v=8";
+    var hm = $("#heroMark");
+    if (hm) hm.src = base + "_end.jpg?v=3";
     iv.addEventListener("playing", function () { started = true; });
     iv.addEventListener("error", function () { endIntro(false); });
     // La imagen dura 3.47 s: el logo, el muñeco se acerca, da la vuelta en 3D y queda quieto donde la portada lo tiene:
