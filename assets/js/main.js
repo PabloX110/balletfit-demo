@@ -325,18 +325,6 @@
   }, { passive: true });
   document.documentElement.classList.toggle("smooth", SM.on);
 
-  /* ---------- Portada: la intro termina en el muñeco, que se vuelve 3D en el mismo lugar, con las letras detrás ---------- */
-  var heroEl = $("#inicio"), heroPin = $("#heroPin"), heroMark = $("#heroMark"), marq = $("#heroMarq");
-  function heroLayout() {
-    if (!heroPin) return;
-    var portrait = window.matchMedia("(max-aspect-ratio: 1/1)").matches;
-    // la portada arranca con el ÚLTIMO CUADRO EXACTO del video (mismo encuadre cover) hasta que el muñeco 3D aparece encima
-    var endSrc = "assets/video/intro_" + (portrait ? "v" : "h") + "_end.jpg?v=3";
-    if (heroMark.getAttribute("src") !== endSrc) heroMark.setAttribute("src", endSrc);
-    if (marq) marq.style.animationDuration = Math.max(18, marq.scrollWidth / 2 / 95).toFixed(1) + "s";
-  }
-  // el muñeco 3D avisa cuando ya se ve (logo3d.js): entonces el cuadro plano se disuelve
-  document.addEventListener("logo3d:on", function () { document.body.classList.add("has-3d"); });
   /* ---------- Disciplinas (como daikifujita.com): la fila activa se oscurece ---------- */
   var discRows = $$(".disc__row"), discHover = null;
   function discSet(row) { discRows.forEach(function (r) { r.classList.toggle("is-on", r === row); }); }
@@ -362,21 +350,78 @@
     var n = Math.round(p * sayW.length);
     sayW.forEach(function (w, i) { w.classList.toggle("is-on", i < n); });
   }
-  var AG = { el: $("#andyGal"), tr: $("#andyTrack"), dist: 0, top: 0, its: [] };
+  // Fotos de Andy (como perappelgren.de): primero suben sueltas, cada una a su velocidad, alrededor de la frase;
+  // cerca de las orillas de arriba y abajo se doblan como sobre un cilindro. Luego llegan una por una al mismo
+  // marco y se apilan: cada foto nueva sube encima de la anterior y deja ver una franja delgada de las de atrás.
+  var AG = { el: $("#andyGal"), pin: $("#andyPin"), q1: $("#andyQ1"), q2: $("#andyQ2"), cards: $$("#andyGal .gal__card"), dist: 0, top: 0, wide: true, fw: 0, fh: 0 };
+  // por foto: x, y al empezar (a) y al empezar a apilarse (b), en fracción de pantalla desde el centro;
+  // s = tamaño suelta, r = giro suelta; en la pila: rs = giro, jx = corrimiento en px
+  var AG_W = [
+    { x: -0.31, a: 0.18, b: -0.12, s: 0.40, r: -3, rs: -2.2, jx: -7 },
+    { x: 0.30, a: 0.62, b: 0.16, s: 0.36, r: 2.5, rs: 1.6, jx: 6 },
+    { x: 0.03, a: 1.25, b: 0.62, s: 0.38, r: -1.5, rs: 0, jx: 0 }
+  ];
+  var AG_N = [
+    { x: -0.24, a: 0.55, b: 0.07, s: 0.42, r: -3, rs: -2.2, jx: -5 },
+    { x: 0.25, a: 0.85, b: 0.30, s: 0.38, r: 2.5, rs: 1.6, jx: 5 },
+    { x: -0.04, a: 1.25, b: 0.62, s: 0.40, r: -1.5, rs: 0, jx: 0 }
+  ];
+  var AG_SPLIT = 0.42, AG_STEP = 0.15, AG_RUN = 0.2;
   function agLayout() {
-    if (!AG.el || !AG.tr) return;
-    AG.el.style.height = "";
-    AG.dist = Math.max(0, AG.tr.offsetWidth - window.innerWidth);
-    AG.el.style.height = (AG.dist + window.innerHeight) + "px";
+    if (!AG.el || !AG.pin) return;
+    var vw = window.innerWidth, vh = window.innerHeight;
+    AG.wide = vw >= 860 && vw / vh > 1.1;
+    // el marco de la pila: alto según la pantalla, siempre 4:5
+    AG.fh = AG.wide ? Math.min(vh * 0.66, vw * 0.4) : Math.min(vw * 0.68 * 1.25, vh * 0.44);
+    AG.fw = AG.fh * 0.8;
+    AG.cards.forEach(function (c) {
+      c.style.width = AG.fw.toFixed(1) + "px"; c.style.height = AG.fh.toFixed(1) + "px";
+      c.style.marginLeft = (-AG.fw / 2).toFixed(1) + "px"; c.style.marginTop = (-AG.fh / 2).toFixed(1) + "px";
+    });
+    AG.el.style.height = reduce ? "" : (AG.wide ? 3.6 : 3.3) * vh + "px";
+    AG.dist = Math.max(1, AG.el.offsetHeight - vh);
     AG.top = AG.el.getBoundingClientRect().top + window.scrollY;
-    AG.its = $$(".gal__it", AG.tr).map(function (el) { return { el: el, s: parseFloat(el.getAttribute("data-s")) || 0 }; });
+    // dónde queda la pila: a la izquierda con la frase al lado (computadora) o arriba con la frase abajo (celular)
+    AG.sx = AG.wide ? -Math.min(vw * 0.13, AG.fw * 0.42) : 0;
+    AG.sy = AG.wide ? 0 : -vh * 0.1;
+    if (AG.q2) {
+      if (AG.wide) { AG.q2.style.left = (vw / 2 + AG.sx + AG.fw / 2 + Math.max(40, vw * 0.05)).toFixed(0) + "px"; AG.q2.style.top = "50%"; }
+      else { AG.q2.style.left = ""; AG.q2.style.top = (vh / 2 + AG.sy + AG.fh / 2 + 28).toFixed(0) + "px"; }
+    }
+    agPaint();
   }
+  var ease3 = function (t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
   function agPaint() {
-    if (!AG.tr) return;
-    var q = AG.dist ? Math.min(1, Math.max(0, (window.scrollY - AG.top) / AG.dist)) : 0;
-    AG.tr.style.transform = "translate3d(" + (-q * AG.dist).toFixed(1) + "px,0,0)";
-    // cada foto corre a su propia velocidad, como en la galería de Lando
-    if (!reduce) AG.its.forEach(function (it) { it.el.style.transform = "translate3d(" + (it.s * (0.5 - q) * 150).toFixed(1) + "px,0,0)"; });
+    if (!AG.pin || !AG.fw) return;
+    var vw = window.innerWidth, vh = window.innerHeight, P = AG.wide ? AG_W : AG_N, n = AG.cards.length;
+    var q = reduce ? 1 : Math.min(1, Math.max(0, (window.scrollY - AG.top) / AG.dist));
+    var strip = Math.max(10, AG.fh * 0.03);
+    AG.cards.forEach(function (c, i) {
+      var p = P[i] || P[0];
+      // suelta: sube en línea recta, a su velocidad (sigue subiendo mientras espera su turno)
+      var yLoose = (p.a + (p.b - p.a) * (q / AG_SPLIT)) * vh, xLoose = p.x * vw;
+      var t0 = AG_SPLIT + i * AG_STEP, e = ease3(Math.min(1, Math.max(0, (q - t0) / AG_RUN)));
+      // en la pila: la primera queda más arriba; la última, completa y al frente
+      var xs = AG.sx + p.jx, ys = AG.sy - (n - 1 - i) * strip;
+      var x = xLoose + (xs - xLoose) * e, y = yLoose + (ys - yLoose) * e;
+      var sc = p.s + (1 - p.s) * e, rot = p.r + (p.rs - p.r) * e;
+      // curva: cuanto más cerca de la orilla de arriba o de abajo, más se dobla hacia atrás
+      var ny = Math.max(-1.4, Math.min(1.4, y / (vh / 2)));
+      var bend = (1 - e) * Math.sign(ny) * Math.pow(Math.min(1, Math.abs(ny)), 2) * -34;
+      c.style.transform = "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0) perspective(" + (AG.fh * 2.2).toFixed(0) + "px) rotateX(" + bend.toFixed(2) + "deg) rotate(" + rot.toFixed(2) + "deg) scale(" + sc.toFixed(4) + ")";
+      c.style.zIndex = e > 0 ? 10 + i : 2;
+    });
+    if (AG.q1) {
+      var f1 = reduce ? 0 : 1 - Math.min(1, Math.max(0, (q - AG_SPLIT + 0.02) / 0.08));
+      AG.q1.style.opacity = f1.toFixed(3);
+      AG.q1.style.transform = "translate3d(-50%," + (-50 - (1 - f1) * 12).toFixed(1) + "%,0)";
+    }
+    if (AG.q2) {
+      var t2 = AG_SPLIT + (n - 1) * AG_STEP + AG_RUN * 0.6;
+      var f2 = reduce ? 1 : Math.min(1, Math.max(0, (q - t2) / 0.09));
+      AG.q2.style.opacity = f2.toFixed(3);
+      AG.q2.style.transform = AG.wide ? "translate3d(0," + (-50 + (1 - f2) * 10).toFixed(1) + "%,0)" : "translate3d(-50%," + ((1 - f2) * 16).toFixed(1) + "px,0)";
+    }
   }
   var bio = $("#andyBio");
   $$("[data-open-bio]").forEach(function (b) {
@@ -388,7 +433,6 @@
   var HS = { dist: 0, top: 0, raf: 0 }, hs = $("#planes"), hsTrack = $("#plansTrack");
   function hsLayout() {
     var vw = window.innerWidth, vh = window.innerHeight;
-    heroLayout();
     agLayout();
     if (hs && hsTrack) {
       hs.style.height = "";
@@ -449,7 +493,7 @@
   }
 
   /* ---------- Header y menú ---------- */
-  var top = $("#top"), nav = $("#nav"), menuBtn = $("#menuBtn");
+  var top = $("#top"), nav = $("#nav"), menuBtn = $("#menuBtn"), heroEl = $("#inicio");
   window.addEventListener("scroll", function () {
     top.classList.toggle("is-scrolled", window.scrollY > 10);
     top.classList.toggle("is-past", !!heroEl && window.scrollY > heroEl.offsetHeight - window.innerHeight * 0.9);

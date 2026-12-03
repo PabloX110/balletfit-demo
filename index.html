@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Outfit:wght@300..800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/styles.css?v=57">
+  <link rel="stylesheet" href="assets/css/styles.css?v=58">
 </head>
 <body class="is-intro">
 
@@ -55,13 +55,10 @@
 
     <!-- ===== Hero ===== -->
     <section class="hero" id="inicio" data-tone="light">
-      <div class="hero__pin" id="heroPin">
-        <h1 class="hero__title">
-          <span class="sr-only">Entrena con la elegancia del ballet.</span>
-          <span class="marq" aria-hidden="true"><span class="marq__run" id="heroMarq"><span>Entrena con la <em>elegancia</em> del ballet.</span><span>Entrena con la <em>elegancia</em> del ballet.</span></span></span>
-        </h1>
-        <!-- El último cuadro de la intro: se disuelve cuando el muñeco 3D aparece en el mismo lugar -->
-        <img class="hero__mark" id="heroMark" src="assets/video/intro_h_end.jpg?v=3" alt="" aria-hidden="true">
+      <div class="hero__copy">
+        <h1>Entrena con la <em>elegancia</em> del ballet.</h1>
+        <p class="lead">Ballet clásico y fitness para todos. No necesitas experiencia.</p>
+        <div class="hero__cta"><a class="btn btn--lg" href="#agendar">Agenda tu clase de prueba</a></div>
       </div>
     </section>
 
@@ -87,16 +84,14 @@
       </div>
     </section>
 
-    <!-- Galería que corre de lado: fotos de Andy Cáceres -->
+    <!-- Fotos de Andy: suben sueltas alrededor de la frase y luego se apilan una sobre otra -->
     <section class="gal" id="andyGal" data-tone="light" aria-label="Fotos de Andy">
-      <div class="gal__pin">
-        <div class="gal__track" id="andyTrack">
-            <figure class="gal__it gal__it--quote" style="--y:-8vh" data-s="0"><p class="gal__q">Una historia de pasión, movimiento y propósito.</p><p class="gal__by">Fundadora de Ballet Fit Guatemala</p></figure>
-            <figure class="gal__it gal__it--w1" style="--y:-12vh" data-s=".6"><div class="gal__ph"><img src="assets/img/andy_puntas.jpg" alt="Andy Cáceres en puntas con los brazos extendidos" width="661" height="814" decoding="async"></div></figure>
-            <figure class="gal__it gal__it--w2" style="--y:10vh" data-s="-.5"><div class="gal__ph gal__ph--tall"><img src="assets/img/andy_mural.jpg" alt="Andy Cáceres con tutú negro frente a un mural" width="515" height="888" decoding="async"></div></figure>
-            <figure class="gal__it gal__it--quote" style="--y:-6vh" data-s="0"><p class="gal__q">Porque nunca es tarde para volver a bailar, comenzar a moverte o descubrir una nueva versión de ti.</p><p class="gal__sig">Andy</p></figure>
-            <figure class="gal__it gal__it--w1" style="--y:8vh" data-s=".5"><div class="gal__ph"><img src="assets/img/andy_arco.jpg" alt="Andy Cáceres en puntas arqueándose hacia atrás" width="627" height="871" decoding="async"></div></figure>
-        </div>
+      <div class="gal__pin" id="andyPin">
+        <div class="gal__q1" id="andyQ1"><p class="gal__q">Una historia de pasión, movimiento y propósito.</p><p class="gal__by">Fundadora de Ballet Fit Guatemala</p></div>
+        <figure class="gal__card"><img src="assets/img/andy_puntas.jpg" alt="Andy Cáceres en puntas con los brazos extendidos" width="661" height="814" decoding="async"></figure>
+        <figure class="gal__card gal__card--tall"><img src="assets/img/andy_mural.jpg" alt="Andy Cáceres con tutú negro frente a un mural" width="515" height="888" decoding="async"></figure>
+        <figure class="gal__card"><img src="assets/img/andy_arco.jpg" alt="Andy Cáceres en puntas arqueándose hacia atrás" width="627" height="871" decoding="async"></figure>
+        <div class="gal__q2" id="andyQ2"><p class="gal__q">Porque nunca es tarde para volver a bailar, comenzar a moverte o descubrir una nueva versión de ti.</p><p class="gal__sig">Andy</p></div>
       </div>
     </section>
 
@@ -334,7 +329,7 @@
     </form>
   </dialog>
 
-  <script src="assets/js/main.js?v=45" defer></script>
-  <script src="assets/js/logo3d.js?v=12" defer></script>
+  <script src="assets/js/main.js?v=46" defer></script>
+  <script src="assets/js/logo3d.js?v=13" defer></script>
 </body>
 </html>

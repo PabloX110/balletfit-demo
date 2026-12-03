@@ -12,33 +12,30 @@ const MODEL = "assets/3d/figura.glb?v=1";
 const INK = "#2d2d2e", MAUVE = "#af909f";
 
 // Pose por sección: x, y = centro del logo en fracción de la pantalla; h = alto del logo
-// en fracción del alto de la pantalla; ry = giro de reposo (radianes). y > 1 = fuera, abajo.
+// en fracción del alto de la pantalla; ry = giro de reposo (radianes); lt = 1 pinta de blanco las partes
+// grafito (para el pie gris). x > 1.2 = escondido a la derecha.
+// Claves: "id" = la sección llega arriba; "id>" = el final de la sección; "id+.3" = 0.3 pantallas después de que empieza.
+// Solo sale donde hay un costado libre: nunca encima del texto ni de las fotos.
+const OUT = { x: 1.38, y: 0.52, h: 0.46, ry: -0.22 };
 const WIDE = {
-  // Portada: aparece justo donde termina la intro (el mismo muñeco plano), con las letras gigantes detrás
-  inicio:          { mark: true, ry: 0 },
-  "inicio>":       { mark: true, ry: 0 },
-  metodo:          { x: 0.82, y: 0.52, h: 0.52, ry: -0.42 },  // a un lado de las disciplinas, como la piedra de daiki
-  andy:            { x: 0.92, y: 0.15, h: 0.17, ry: -0.3 },   // chiquito en la esquina mientras se lee la frase y corre la galería
-  andyGal:         { x: 0.92, y: -0.3, h: 0.17, ry: -0.3 },   // se esconde arriba mientras corren las fotos
-  "andyGal>":      { x: 0.92, y: -0.3, h: 0.17, ry: -0.3 },
-  andyMore:        { x: 0.92, y: 0.15, h: 0.17, ry: 0.3 },
-  clases:          { x: 0.52, y: 0.30, h: 0.38, ry: 0.2 },    // al centro, entre el título y las clases
-  planes:          { x: 0.87, y: 0.19, h: 0.2, ry: -0.3 },
-  "planes>":       { x: 0.13, y: 0.19, h: 0.2, ry: 0.3 },     // mientras Planes corre de lado, el logo lo acompaña
-  "como-funciona": { x: 0.82, y: 0.22, h: 0.30, ry: -0.3 },
-  agendar:         { x: 0.21, y: 0.66, h: 0.36, ry: 0.36 },
-  preguntas:       { x: 0.78, y: 0.52, h: 0.50, ry: -0.4 },
-  contacto:        { x: 0.84, y: 0.40, h: 0.26, ry: -0.3 },
+  inicio:          { ...OUT, y: 0.56, h: 0.5 },                 // portada limpia: solo la frase
+  "inicio+.35":    { x: 0.85, y: 0.52, h: 0.46, ry: -0.22 },    // al empezar a bajar entra por la derecha (ya en su lugar de las destrezas)
+  metodo:          { x: 0.85, y: 0.52, h: 0.46, ry: -0.22 },    // a un lado de las destrezas
+  "metodo>":       { x: 0.85, y: 0.52, h: 0.46, ry: -0.22 },
+  andy:            OUT,                                          // desde Andy hasta Agendar no estorba
+  "agendar>":      OUT,
+  preguntas:       { x: 0.8, y: 0.5, h: 0.5, ry: -0.2 },        // vuelve junto a las preguntas
+  "preguntas>":    { x: 0.8, y: 0.5, h: 0.5, ry: -0.2 },
+  contacto:        { x: 0.83, y: 0.34, h: 0.3, ry: -0.15, lt: 1 },
 };
-// En celular no hay un costado libre: el logo vive en la portada y al bajar se va hacia abajo
+// Celular: no hay costado libre. Sale solo en el hueco entre la portada y las destrezas, sube con ellas
+// y se va por la derecha antes de que llegue el título
+const OUTN = { x: 1.45, y: 0.3, h: 0.26, ry: -0.2 };
 const NARROW = {
-  inicio:          { mark: true, ry: 0 },
-  "inicio>":       { mark: true, ry: 0 },
-  metodo:          { x: 0.62, y: 1.45, h: 0.30, ry: 0 },
-  clases:          { x: 0.62, y: 1.45, h: 0.30, ry: 0 },   // sigue escondido sobre las fotos de Andy
-  planes:          { x: 0.82, y: 0.17, h: 0.14, ry: -0.3 },
-  "planes>":       { x: 0.18, y: 0.17, h: 0.14, ry: 0.3 },
-  "como-funciona": { x: 0.62, y: 1.45, h: 0.30, ry: 0 },
+  inicio:          { ...OUTN, y: 0.8 },
+  "inicio+.1":     { x: 0.66, y: 0.71, h: 0.26, ry: -0.2 },
+  "inicio+.35":    { x: 0.66, y: 0.46, h: 0.26, ry: -0.2 },
+  "inicio+.56":    OUTN,
 };
 
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -77,23 +74,12 @@ let modelH = 1;
 
 // ---------- estado ----------
 let vw = 0, vh = 0, anchors = [], ready = false, shown = false;
-const cur = { x: 0.5, y: -0.4, h: 0.5, ry: 0, rx: 0, rz: 0 };
-let shownAt = 0;
+const cur = { x: 1.4, y: 0.5, h: 0.5, ry: 0, rx: 0, rz: 0, lt: 0 };
+let shownAt = 0, drawnOut = false;
 let lastY = window.scrollY, vel = 0, t0 = performance.now();
 
-const INTRO_MARK = { h: { W: 1920, H: 1080, x: 678, y: 156, w: 552, h: 762 }, v: { W: 1080, H: 1920, x: 156, y: 438, w: 753, h: 1037 } };
-function markPose() {
-  const cw = document.documentElement.clientWidth || vw;
-  const im = INTRO_MARK[matchMedia("(max-aspect-ratio: 1/1)").matches ? "v" : "h"];
-  const s = Math.max(cw / im.W, vh / im.H), ox = (cw - im.W * s) / 2, oy = (vh - im.H * s) / 2;
-  // ajuste medido contra el último cuadro de la intro: el 3D encaja con el muñeco plano (1 % más chico y un poco más abajo)
-  const h = im.h * s / vh * 0.99;
-  return { x: (ox + (im.x + im.w / 2) * s) / vw + 0.003 * h * vh / vw, y: (oy + (im.y + im.h / 2) * s) / vh + 0.013 * h, h };
-}
 function resolve(pose) {
-  if (pose.mark) return { ...markPose(), ry: pose.ry, rz: 0.035 }; // con 2° de inclinación, como el muñeco plano
-  if (pose.above) { const m = markPose(); return { x: m.x, y: -0.6, h: m.h, ry: pose.ry }; }
-  return pose;
+  return { rz: 0, lt: 0, ...pose };
 }
 function layout() {
   vw = window.innerWidth; vh = window.innerHeight;
@@ -103,14 +89,17 @@ function layout() {
   const poses = vw >= 1024 ? WIDE : NARROW;
   const sy = window.scrollY, maxY = Math.max(0, document.documentElement.scrollHeight - vh);
   anchors = Object.keys(poses).map((key) => {
-    // "id>" = el final de una sección fija; "id@.5" = a media sección fija
+    // "id>" = el final de una sección; "id@.5" = a media sección fija; "id+.3" = 0.3 pantallas después de su inicio
     const at = key.indexOf("@"), frac = at > 0 ? parseFloat(key.slice(at + 1)) : null;
-    const end = key.endsWith(">"), id = at > 0 ? key.slice(0, at) : end ? key.slice(0, -1) : key;
+    const pl = key.indexOf("+"), add = pl > 0 ? parseFloat(key.slice(pl + 1)) : null;
+    const end = key.endsWith(">");
+    const id = at > 0 ? key.slice(0, at) : pl > 0 ? key.slice(0, pl) : end ? key.slice(0, -1) : key;
     const el = document.getElementById(id) || document.querySelector("." + id);
     if (!el) return null;
     const r = el.getBoundingClientRect();
     // la pose queda completa cuando la sección llega al 12 % de la pantalla
     const y = frac !== null ? r.top + sy + frac * Math.max(0, r.height - vh)
+      : add !== null ? r.top + sy + add * vh
       : end ? r.bottom + sy - vh : (id === "inicio" ? 0 : r.top + sy - vh * 0.12);
     return { y: Math.min(maxY, Math.max(0, y)), pose: resolve(poses[key]) };
   }).filter(Boolean).sort((a, b) => a.y - b.y);
@@ -129,16 +118,16 @@ const lerp = (a, b, t) => a + (b - a) * t;
 
 // Pose objetivo para un scroll dado (con un tramo de reposo en cada sección)
 function target(sy) {
-  if (!anchors.length) return { x: 0.5, y: 0.5, h: 0.5, ry: 0, rz: 0, turns: 0 };
+  if (!anchors.length) return { ...OUT, rz: 0, lt: 0, turns: 0 };
   let i = 0;
   while (i < anchors.length - 1 && sy >= anchors[i + 1].y) i++;
   const a = anchors[i], b = anchors[i + 1];
-  if (!b) return { ...a.pose, rz: a.pose.rz || 0, turns: a.k };
+  if (!b || sy < a.y) return { ...a.pose, turns: a.k };
   const raw = clamp((sy - a.y) / Math.max(1, b.y - a.y));
   const t = smooth(clamp((raw - 0.12) / 0.76));
   return {
     x: lerp(a.pose.x, b.pose.x, t), y: lerp(a.pose.y, b.pose.y, t), h: lerp(a.pose.h, b.pose.h, t),
-    ry: lerp(a.pose.ry, b.pose.ry, t), rz: lerp(a.pose.rz || 0, b.pose.rz || 0, t), turns: lerp(a.k, b.k, t),
+    ry: lerp(a.pose.ry, b.pose.ry, t), rz: lerp(a.pose.rz, b.pose.rz, t), lt: lerp(a.pose.lt, b.pose.lt, t), turns: lerp(a.k, b.k, t),
   };
 }
 
@@ -148,7 +137,13 @@ function apply() {
   rig.position.set((cur.x - 0.5) * viewH * camera.aspect, (0.5 - cur.y) * viewH, 0);
   rig.rotation.z = cur.rz;
   spin.rotation.set(cur.rx, cur.ry, 0);
+  // sobre el pie gris, las partes grafito se vuelven blancas para que se vea
+  for (const m of inkMats) m.color.copy(INK_C).lerp(WHITE_C, clamp(cur.lt));
 }
+const INK_C = new THREE.Color(INK), WHITE_C = new THREE.Color("#ffffff");
+const inkMats = [];
+// escondido fuera de la pantalla: no hace falta dibujar
+const isOut = () => cur.x - cur.h * 0.4 * vh / vw > 1.02 || cur.x + cur.h * 0.4 * vh / vw < -0.02;
 
 function frame(now) {
   requestAnimationFrame(frame);
@@ -164,10 +159,13 @@ function frame(now) {
   const g = target(sy);
   // vaivén suave que arranca en 0 al aparecer (así aparece de frente, igual que el muñeco plano)
   const idle = reduce ? 0 : Math.sin((now - shownAt) / 2400) * 0.12;
-  const goal = { x: g.x, y: g.y, h: g.h, ry: g.ry + (reduce ? 0 : g.turns * Math.PI * 2) + idle, rx: reduce ? 0 : clamp(vel / 9000, -0.18, 0.18), rz: g.rz };
+  const goal = { x: g.x, y: g.y, h: g.h, ry: g.ry + (reduce ? 0 : g.turns * Math.PI * 2) + idle, rx: reduce ? 0 : clamp(vel / 9000, -0.18, 0.18), rz: g.rz, lt: g.lt };
   // inercia: el logo sigue al scroll con un poco de retraso, como si flotara
   const k = reduce ? 1 : 1 - Math.pow(0.0009, dt);
   for (const p in goal) cur[p] = lerp(cur[p], goal[p], p === "ry" ? k * 0.8 : k);
+  const out = isOut();
+  if (out && drawnOut) return;
+  drawnOut = out;
   apply();
   renderer.render(scene, camera);
 }
@@ -188,6 +186,7 @@ function tint(root) {
     // mate y con el color EXACTO del logo: el frente se ve tal cual (#2d2d2e / #af909f) y solo los bordes se sombrean
     o.material = new THREE.MeshMatcapMaterial({ color: new THREE.Color(isInk ? INK : MAUVE), matcap: MATCAP, name: m.name });
     o.material.toneMapped = false;
+    if (isInk) inkMats.push(o.material);
     m.dispose();
   });
 }
@@ -202,8 +201,8 @@ new GLTFLoader().load(MODEL, (gltf) => {
   spin.add(model);
   layout();
   const g = target(window.scrollY);
-  // primera aparición: justo encima del muñeco plano con que termina la intro (mismo lugar, mismo tamaño, de frente)
-  Object.assign(cur, { x: g.x, y: g.y, h: g.h, ry: g.ry + g.turns * Math.PI * 2, rx: 0, rz: g.rz });
+  // arranca ya en su lugar para el scroll actual (en la portada, escondido a la derecha)
+  Object.assign(cur, { x: g.x, y: g.y, h: g.h, ry: g.ry + g.turns * Math.PI * 2, rx: 0, rz: g.rz, lt: g.lt });
   apply();
   ready = true;
 }, undefined, () => canvas.remove());
