@@ -370,16 +370,33 @@
   // por foto: x, y al empezar (a) y al empezar a apilarse (b), en fracción de pantalla desde el centro;
   // s = tamaño suelta, r = giro suelta; en la pila: rs = giro, jx = corrimiento en px
   var AG_W = [
-    { x: -0.31, a: 0.18, b: -0.12, s: 0.40, r: -3, rs: -2.2, jx: -7 },
-    { x: 0.30, a: 0.62, b: 0.16, s: 0.36, r: 2.5, rs: 1.6, jx: 6 },
-    { x: 0.03, a: 1.25, b: 0.62, s: 0.38, r: -1.5, rs: 0, jx: 0 }
+    { x: -0.31, a: 0.20, b: -0.28, s: 0.38, r: -3, rs: -2.2, jx: -7 },
+    { x: 0.30, a: 0.50, b: -0.02, s: 0.34, r: 2.5, rs: 1.6, jx: 6 },
+    { x: -0.29, a: 0.95, b: 0.36, s: 0.36, r: -2, rs: -1, jx: -4 },
+    { x: 0.31, a: 1.10, b: 0.50, s: 0.36, r: 2, rs: 1.2, jx: 5 },
+    { x: 0.02, a: 1.45, b: 0.80, s: 0.34, r: -1.5, rs: -0.6, jx: -2 },
+    { x: 0.20, a: 1.70, b: 1.00, s: 0.34, r: 1, rs: 0, jx: 0 }
   ];
   var AG_N = [
-    { x: -0.24, a: 0.55, b: 0.07, s: 0.42, r: -3, rs: -2.2, jx: -5 },
-    { x: 0.25, a: 0.85, b: 0.30, s: 0.38, r: 2.5, rs: 1.6, jx: 5 },
-    { x: -0.04, a: 1.25, b: 0.62, s: 0.40, r: -1.5, rs: 0, jx: 0 }
+    { x: -0.24, a: 0.55, b: -0.05, s: 0.40, r: -3, rs: -2.2, jx: -5 },
+    { x: 0.25, a: 0.80, b: 0.15, s: 0.36, r: 2.5, rs: 1.6, jx: 5 },
+    { x: -0.22, a: 1.05, b: 0.35, s: 0.38, r: -2, rs: -1, jx: -3 },
+    { x: 0.24, a: 1.25, b: 0.50, s: 0.36, r: 2, rs: 1.2, jx: 4 },
+    { x: -0.05, a: 1.50, b: 0.75, s: 0.36, r: -1.5, rs: -0.6, jx: -2 },
+    { x: 0.20, a: 1.70, b: 0.95, s: 0.36, r: 1, rs: 0, jx: 0 }
   ];
-  var AG_SPLIT = 0.42, AG_STEP = 0.15, AG_RUN = 0.2;
+  // los tiempos se reparten según cuántas fotos y videos haya, para que la frase final siempre alcance a salir
+  var AG_SPLIT = 0.36, AG_RUN = 0.15, AG_STEP = (0.9 - AG_SPLIT - AG_RUN * 0.6 - 0.09) / Math.max(1, AG.cards.length - 1);
+  // los videos solo corren mientras la galería está en pantalla
+  var agVids = $$("#andyGal video");
+  if (agVids.length && "IntersectionObserver" in window) {
+    new IntersectionObserver(function (en) {
+      agVids.forEach(function (v) {
+        if (en[0].isIntersecting && !reduce) { v.preload = "auto"; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); }
+        else v.pause();
+      });
+    }, { rootMargin: "200px 0px" }).observe(AG.el);
+  }
   function agLayout() {
     if (!AG.el || !AG.pin) return;
     var vw = window.innerWidth, vh = window.innerHeight;
@@ -391,7 +408,7 @@
       c.style.width = AG.fw.toFixed(1) + "px"; c.style.height = AG.fh.toFixed(1) + "px";
       c.style.marginLeft = (-AG.fw / 2).toFixed(1) + "px"; c.style.marginTop = (-AG.fh / 2).toFixed(1) + "px";
     });
-    AG.el.style.height = reduce ? "" : (AG.wide ? 3.6 : 3.3) * vh + "px";
+    AG.el.style.height = reduce ? "" : (AG.wide ? 5.4 : 5) * vh + "px";
     AG.dist = Math.max(1, AG.el.offsetHeight - vh);
     AG.top = AG.el.getBoundingClientRect().top + window.scrollY;
     // dónde queda la pila: a la izquierda con la frase al lado (computadora) o arriba con la frase abajo (celular)
@@ -399,7 +416,7 @@
     AG.sy = AG.wide ? 0 : -vh * 0.1;
     if (AG.q2) {
       if (AG.wide) { AG.q2.style.left = (vw / 2 + AG.sx + AG.fw / 2 + Math.max(40, vw * 0.05)).toFixed(0) + "px"; AG.q2.style.top = "50%"; }
-      else { AG.q2.style.left = ""; AG.q2.style.top = (vh / 2 + AG.sy + AG.fh / 2 + 28).toFixed(0) + "px"; }
+      else { AG.q2.style.left = ""; AG.q2.style.top = (vh / 2 + AG.sy + AG.fh / 2 + (AG.cards.length - 1) / 2 * Math.max(10, AG.fh * 0.03) + 28).toFixed(0) + "px"; }
     }
     agPaint();
   }
@@ -415,7 +432,7 @@
       var yLoose = (p.a + (p.b - p.a) * (q / AG_SPLIT)) * vh, xLoose = p.x * vw;
       var t0 = AG_SPLIT + i * AG_STEP, e = ease3(Math.min(1, Math.max(0, (q - t0) / AG_RUN)));
       // en la pila: la primera queda más arriba; la última, completa y al frente
-      var xs = AG.sx + p.jx, ys = AG.sy - (n - 1 - i) * strip;
+      var xs = AG.sx + p.jx, ys = AG.sy + ((n - 1) / 2 - (n - 1 - i)) * strip; // la pila queda centrada aunque sean varias
       var x = xLoose + (xs - xLoose) * e, y = yLoose + (ys - yLoose) * e;
       var sc = p.s + (1 - p.s) * e, rot = p.r + (p.rs - p.r) * e;
       // curva: cuanto más cerca de la orilla de arriba o de abajo, más se dobla hacia atrás
