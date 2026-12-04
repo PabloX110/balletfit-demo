@@ -1246,6 +1246,7 @@ body.hero-in .hero__copy > :nth-child(3) { transition-delay: .24s; }
 .gal__pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; display: block; }
 .gal__card { position: absolute; left: 50%; top: 50%; margin: 0; border-radius: 10px; overflow: hidden; background: rgba(175, 144, 159, .16); transform-origin: 50% 50%; will-change: transform; backface-visibility: hidden; box-shadow: 0 1px 3px rgba(45, 45, 46, .08); }
 .gal__card img, .gal__card video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.gal__card video { filter: grayscale(1) contrast(1.05); } /* en blanco y negro, como las fotos de Andy */
 .gal__card--tall img { object-position: 50% 38%; }
 .gal__q1 { position: absolute; left: 50%; top: 50%; z-index: 5; width: min(440px, 30vw); text-align: center; transform: translate3d(-50%, -50%, 0); will-change: opacity, transform; }
 .gal__q2 { position: absolute; z-index: 20; width: min(400px, 28vw); opacity: 0; will-change: opacity, transform; }
