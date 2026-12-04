@@ -19,8 +19,8 @@ const INK = "#2d2d2e", MAUVE = "#af909f";
 const OUT = { x: 1.38, y: 0.52, h: 0.46, ry: -0.22 };
 const WIDE = {
   inicio:          { x: 0.72, y: 0.53, h: 0.6, ry: -0.2 },      // portada: a la derecha de la frase
-  metodo:          { x: 0.85, y: 0.52, h: 0.46, ry: -0.22 },    // a un lado de las destrezas
-  "metodo>":       { x: 0.85, y: 0.52, h: 0.46, ry: -0.22 },
+  metodo:          { x: 0.82, y: 0.52, h: 0.62, ry: -0.22 },    // a un lado de las destrezas
+  "metodo>":       { x: 0.82, y: 0.52, h: 0.62, ry: -0.22 },
   andy:            OUT,                                          // desde Andy hasta Agendar no estorba
   "agendar>":      OUT,
   preguntas:       { x: 0.8, y: 0.5, h: 0.5, ry: -0.2 },        // vuelve junto a las preguntas

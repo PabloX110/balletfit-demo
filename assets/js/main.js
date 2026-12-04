@@ -322,6 +322,7 @@
   window.addEventListener("wheel", function (e) {
     if (!SM.on || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
     if (nav.classList.contains("is-open") || document.body.classList.contains("is-intro")) return;
+    if (document.querySelector("dialog[open]")) return; // el panel de Andy baja con su propia rueda
     var el = e.target.closest && e.target.closest("textarea, select, .intro");
     if (el) return;
     e.preventDefault();
